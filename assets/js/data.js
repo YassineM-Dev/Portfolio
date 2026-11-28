@@ -16,11 +16,11 @@ window.PORTFOLIO_DATA = {
     },
     "headline": {
       "en": "Hi, I'm Yassine. I build practical software.",
-      "fr": "Je suis Yassine. Je crée des logiciels utiles."
+      "fr": "Je suis Yassine. Je conçois des logiciels utiles."
     },
     "subheadline": {
       "en": "Software and web developer building Windows desktop tools, educational platforms, and clean web interfaces designed for real everyday use.",
-      "fr": "Développeur logiciel et web concevant des outils bureau Windows, des plateformes éducatives et des sites rapides, pensés pour un usage concret."
+      "fr": "Développeur logiciel et web concevant des outils de bureau Windows, des plateformes éducatives et des interfaces web épurées, pensés pour un usage quotidien."
     },
     "location": {
       "en": "Tunisia",
@@ -28,16 +28,16 @@ window.PORTFOLIO_DATA = {
     },
     "focus": {
       "en": "Desktop & Web Apps",
-      "fr": "Apps Bureau & Web"
+      "fr": "Applications Bureau & Web"
     },
     "about": {
       "en": [
         "I'm Yassine, a developer based in Tunisia focused on building reliable, straightforward software across desktop and the web. I care about clean interfaces, clear structure, and fast performance.",
-        "Each project here solves a real problem — from a full Windows IDE for writing and running algorithmic pseudocode and an FFmpeg video compressor, to a Baccalaureate revision platform with 65 summaries and a custom gaming creator hub."
+        "Each project here solves a real problem — from a cross-platform algorithmic IDE, an FFmpeg video compressor, and a Windows gaming optimization panel, to a daily routine organizer, a Baccalaureate revision platform with 65 summaries, and a custom gaming creator hub."
       ],
       "fr": [
-        "Je suis Yassine, développeur basé en Tunisie, spécialisé dans la création de logiciels bureau et d'applications web fiables et épurées. J'accorde une attention particulière à la clarté, à la structure et à la performance.",
-        "Chaque projet présenté répond à un besoin concret : un IDE Windows complet pour l'algorithmique, un utilitaire vidéo FFmpeg, une plateforme de révision du Bac avec 65 résumés et un site créateur gaming sur mesure."
+        "Je suis Yassine, développeur basé en Tunisie, spécialisé dans la création de logiciels de bureau et d'applications web fiables et soignés. J'accorde une attention particulière à la clarté, à la structure et à la performance.",
+        "Chaque projet présenté répond à un besoin concret : un IDE multiplateforme pour l'algorithmique, un utilitaire vidéo FFmpeg, un panneau d'optimisation Windows, un organisateur de routine quotidienne, une plateforme de révision du Bac avec 65 résumés et un site créateur gaming sur mesure."
       ]
     },
     "links": [
@@ -58,7 +58,7 @@ window.PORTFOLIO_DATA = {
       "name": "Joyboy Store",
       "role": {
         "en": "Digital Store — Presets, Packs, Diamonds & Nitro",
-        "fr": "Boutique Numérique — Presets, Packs, Diamants & Nitro"
+        "fr": "Boutique numérique — Presets, packs, diamants et Nitro"
       },
       "badge": "Store",
       "url": "https://king-joyboy-dev.github.io/Joyboy/Store/index.html"
@@ -67,7 +67,7 @@ window.PORTFOLIO_DATA = {
       "name": "Joyboy Instagram",
       "role": {
         "en": "@joyboy_120fps — Gaming, Editing & Content Creation",
-        "fr": "@joyboy_120fps — Gaming, Montage & Création de Contenu"
+        "fr": "@joyboy_120fps — Gaming, montage vidéo et création de contenu"
       },
       "badge": "Instagram",
       "url": "https://instagram.com/joyboy_120fps"
@@ -77,28 +77,28 @@ window.PORTFOLIO_DATA = {
     {
       "name": {
         "en": "Content Creation",
-        "fr": "Création de Contenu"
+        "fr": "Création de contenu"
       },
       "level": 85
     },
     {
       "name": {
         "en": "Video Editing",
-        "fr": "Montage Vidéo"
+        "fr": "Montage vidéo"
       },
       "level": 90
     },
     {
       "name": {
         "en": "Web Development",
-        "fr": "Développement Web"
+        "fr": "Développement web"
       },
       "level": 80
     },
     {
       "name": {
         "en": "Social Media Management",
-        "fr": "Gestion des Réseaux Sociaux"
+        "fr": "Gestion des réseaux sociaux"
       },
       "level": 80
     }
@@ -133,22 +133,22 @@ window.PORTFOLIO_DATA = {
       },
       "summary": {
         "en": "Cross-platform IDE (Windows, Android & iOS) for writing and executing algorithmic pseudocode with automatic TDO, execution trace, and built-in Bac Informatique resources.",
-        "fr": "IDE multiplateforme (Windows, Android & iOS) pour écrire et exécuter des algorithmes en pseudocode avec TDO automatique, trace d'exécution et ressources Bac Informatique intégrées."
+        "fr": "IDE multiplateforme (Windows, Android et iOS) pour écrire et exécuter des algorithmes en pseudo-code avec TDO automatique, trace d'exécution et ressources Bac Informatique intégrées."
       },
       "description": {
-        "en": "AlgoStudio is a Windows desktop IDE built for algorithmics and Tunisian Bac Informatique students. Powered by Monaco Editor, React, and Electron, it runs pseudocode in real time, automatically generates variable tables (TDO) and execution traces, and bundles a 12-chapter algorithmics guide, 27 standard modules, and a 2008–2026 past exams archive with auto-updating Windows releases.",
-        "fr": "AlgoStudio est un IDE bureau Windows conçu pour l'algorithmique et les élèves du Bac Informatique Tunisien. Basé sur Monaco Editor, React et Electron, il exécute le pseudocode en temps réel, génère automatiquement le TDO et la trace d'exécution, et intègre un guide de 12 chapitres, 27 modules standards ainsi que les sujets du Bac (2008–2026) avec mises à jour automatiques."
+        "en": "AlgoStudio is a cross-platform IDE (Windows, Android, and iOS) built for algorithmics and Tunisian Bac Informatique students. Powered by Monaco Editor, React, and Electron, it runs pseudocode in real time, automatically generates variable tables (TDO) and execution traces, and bundles a 12-chapter algorithmics guide, 27 standard modules, and a 2008–2026 past exams archive with auto-updating Windows releases.",
+        "fr": "AlgoStudio est un IDE multiplateforme (Windows, Android et iOS) conçu pour l'algorithmique et les élèves du Bac Informatique tunisien. Basé sur Monaco Editor, React et Electron, il exécute le pseudo-code en temps réel, génère automatiquement le TDO et la trace d'exécution, et intègre un guide de 12 chapitres, 27 modules standard ainsi que les sujets du Bac (2008–2026) avec mises à jour automatiques."
       },
       "highlights": {
         "en": [
           "Real-time Tunisian-convention pseudocode execution with automatic TDO and execution trace",
           "Multi-tab Monaco editor with algorithmic symbols (← ≠ ≤ ≥), autocomplete toggle, and Light/Dark themes",
-          "Includes a 12-chapter guide, 27 ready-to-run modules, 2008–2026 Bac exams archive, and Setup/Portable Windows builds"
+          "Includes a 12-chapter guide, 27 ready-to-run modules, a 2008–2026 Bac exams archive, and Setup/Portable Windows builds"
         ],
         "fr": [
-          "Exécution en temps réel du pseudocode (convention tunisienne) avec TDO et trace automatiques",
-          "Éditeur Monaco multi-onglets avec symboles algorithmiques (← ≠ ≤ ≥), complétion et mode clair/sombre",
-          "Intègre un guide de 12 chapitres, 27 modules standards, les sujets du Bac (2008–2026) et des builds Windows Setup/Portable"
+          "Exécution en temps réel du pseudo-code (convention tunisienne) avec TDO et trace automatiques",
+          "Éditeur Monaco multi-onglets avec symboles algorithmiques (← ≠ ≤ ≥), autocomplétion et mode clair/sombre",
+          "Intègre un guide de 12 chapitres, 27 modules standard, les sujets du Bac (2008–2026) et des versions Windows Setup/Portable"
         ]
       },
       "stack": [
@@ -197,11 +197,11 @@ window.PORTFOLIO_DATA = {
       },
       "summary": {
         "en": "Windows desktop utility powered by FFmpeg for high-quality CRF video compression and instant 60 / 120 FPS TikTok timestamp patching.",
-        "fr": "Utilitaire bureau Windows propulsé par FFmpeg pour la compression vidéo CRF haute qualité et le patch instantané 60 / 120 FPS pour TikTok."
+        "fr": "Utilitaire de bureau Windows propulsé par FFmpeg pour la compression vidéo CRF haute qualité et le patch instantané 60 / 120 FPS pour TikTok."
       },
       "description": {
         "en": "Compresseur App is a self-contained C# / .NET 8 Windows desktop application built with a custom frosted-glass drag-and-drop interface. It combines libx264 CRF video compression (with Lanczos scaling and motion interpolation) with lossless 60/120 FPS stream-copy timestamp patching, bundled FFmpeg auto-extraction, and live Discord Rich Presence status.",
-        "fr": "Compresseur App est une application bureau Windows autonome en C# / .NET 8 dotée d'une interface en verre dépoli avec glisser-déposer. Elle réunit la compression vidéo libx264 (CRF, mise à l'échelle Lanczos et interpolation de mouvement) et le patch instantané 60/120 FPS sans ré-encodage, avec FFmpeg intégré et statut Discord Rich Presence en direct."
+        "fr": "Compresseur App est une application de bureau Windows autonome en C# / .NET 8 dotée d'une interface en verre dépoli avec glisser-déposer. Elle réunit la compression vidéo libx264 (CRF, mise à l'échelle Lanczos et interpolation de mouvement) et le patch instantané 60/120 FPS sans réencodage, avec FFmpeg intégré et statut Discord Rich Presence en direct."
       },
       "highlights": {
         "en": [
@@ -211,7 +211,7 @@ window.PORTFOLIO_DATA = {
         ],
         "fr": [
           "Compression vidéo libx264 haute qualité avec niveaux CRF (16–26), mise à l'échelle Lanczos et interpolation",
-          "Patch instantané des timestamps 60 / 120 FPS en copie directe sans ré-encodage",
+          "Patch instantané des horodatages 60 / 120 FPS en copie directe sans réencodage",
           "Exécutable autonome .NET 8 avec extraction automatique de FFmpeg et statut Discord Rich Presence"
         ]
       },
@@ -249,11 +249,11 @@ window.PORTFOLIO_DATA = {
       },
       "summary": {
         "en": "Educational web platform providing 65 structured study summaries across all 6 Tunisian Baccalaureate sections, with instant search and progress tracking.",
-        "fr": "Plateforme web éducative regroupant 65 résumés structurés pour les 6 sections du Baccalauréat Tunisien, avec recherche rapide et suivi de révision."
+        "fr": "Plateforme web éducative regroupant 65 résumés structurés pour les 6 sections du Baccalauréat tunisien, avec recherche rapide et suivi de révision."
       },
       "description": {
         "en": "Bac For All is a fast, distraction-free revision website designed for Tunisian Baccalaureate students. Users pick their section (Computer Science, Mathematics, Experimental Sciences, Technical, Economics & Management, or Literature) to browse 65 organized summaries, search by subject or chapter, track their revision progress, and switch between Light and Dark reading modes.",
-        "fr": "Bac For All est un site de révision rapide et clair conçu pour les élèves du Baccalauréat Tunisien. Chaque élève choisit sa section (Informatique, Mathématiques, Sciences Expérimentales, Techniques, Économie & Gestion ou Lettres) pour consulter 65 résumés complets, rechercher par matière ou chapitre, suivre sa progression et basculer entre mode clair et sombre."
+        "fr": "Bac For All est un site de révision rapide et clair conçu pour les élèves du Baccalauréat tunisien. Chaque élève choisit sa section (Informatique, Mathématiques, Sciences expérimentales, Technique, Économie et Gestion ou Lettres) pour consulter 65 résumés complets, rechercher par matière ou chapitre, suivre sa progression et basculer entre mode clair et mode sombre."
       },
       "highlights": {
         "en": [
@@ -262,9 +262,9 @@ window.PORTFOLIO_DATA = {
           "Fast static architecture with responsive layout and persistent Light/Dark reading modes"
         ],
         "fr": [
-          "65 résumés complets organisés pour les 6 sections du Baccalauréat Tunisien",
+          "65 résumés complets organisés pour les 6 sections du Baccalauréat tunisien",
           "Recherche instantanée par matière ou chapitre et barre de progression locale",
-          "Site statique léger, responsive sur PC et mobile, avec mode clair/sombre persistant"
+          "Site statique rapide et responsive sur PC comme sur mobile, avec mode clair/sombre persistant"
         ]
       },
       "stack": [
@@ -299,7 +299,7 @@ window.PORTFOLIO_DATA = {
       },
       "description": {
         "en": "A custom creator website built for JOYBOY's gaming and video editing presence. Features an animated loading screen, interactive HTML5 Canvas particles, live social counter animations (TikTok, Instagram, Discord), an integrated store section for editing presets and packs, optional ambient audio controls, and preloaded WebP media.",
-        "fr": "Un site créateur sur mesure conçu pour l'univers gaming et montage vidéo de JOYBOY. Il comprend un écran de chargement animé, un arrière-plan en Canvas HTML5, des compteurs de statistiques sociaux (TikTok, Instagram, Discord), une boutique intégrée pour presets et packs, un lecteur audio optionnel et des médias WebP préchargés."
+        "fr": "Un site créateur sur mesure conçu pour l'univers gaming et montage vidéo de JOYBOY. Il comprend un écran de chargement animé, un arrière-plan en Canvas HTML5, des compteurs sociaux animés (TikTok, Instagram, Discord), une boutique intégrée pour presets et packs, un lecteur audio optionnel et des médias WebP préchargés."
       },
       "highlights": {
         "en": [
@@ -310,7 +310,7 @@ window.PORTFOLIO_DATA = {
         "fr": [
           "Écran de chargement animé, arrière-plan Canvas HTML5, titre stylisé et cartes animées au défilement",
           "Section Boutique dédiée aux presets et packs avec compteurs animés TikTok, Instagram et Discord",
-          "Site statique optimisé avec médias WebP préchargés et en-têtes de sécurité propres"
+          "Site statique optimisé avec médias WebP préchargés et en-têtes de sécurité renforcés"
         ]
       },
       "stack": [
@@ -345,7 +345,7 @@ window.PORTFOLIO_DATA = {
       },
       "description": {
         "en": "Routine App is a clean, cross-platform daily organizer built for Windows (.NET 8 WPF), Android (.apk), and iOS (.ipa / PWA). It lets users build custom time-blocked schedules, track the 5 daily prayers, manage study revisions and personal notes, switch instantly between Arabic (RTL), French, and English, and display live activity on Discord Rich Presence.",
-        "fr": "Routine App est un organisateur quotidien épuré disponible sur Windows (.NET 8 WPF), Android (.apk) et iOS (.ipa / PWA). Il permet de créer des programmes horaires personnalisés, suivre les 5 prières quotidiennes, gérer les révisions et les notes, basculer entre Arabe (RTL), Français et Anglais, et afficher son statut sur Discord Rich Presence."
+        "fr": "Routine App est un organisateur quotidien épuré disponible sur Windows (.NET 8 WPF), Android (.apk) et iOS (.ipa / PWA). Il permet de créer des programmes horaires personnalisés, de suivre les 5 prières quotidiennes, de gérer les révisions et les notes, de basculer entre l'arabe (RTL), le français et l'anglais, et d'afficher son statut sur Discord Rich Presence."
       },
       "highlights": {
         "en": [
@@ -355,7 +355,7 @@ window.PORTFOLIO_DATA = {
         ],
         "fr": [
           "Création de programmes horaires personnalisés avec tâches, liste d'études et notes personnelles",
-          "Suivi dédié des 5 prières quotidiennes et changement instantané AR (RTL) / FR / EN",
+          "Suivi dédié des 5 prières quotidiennes avec adhkar personnalisés et changement instantané AR (RTL) / FR / EN",
           "Versions Windows (.exe) avec Discord Rich Presence, Android (.apk) et iOS (.ipa)"
         ]
       },
@@ -388,6 +388,62 @@ window.PORTFOLIO_DATA = {
         }
       ],
       "repoUrl": ""
+    },
+    {
+      "id": "optimise-panel",
+      "index": "06",
+      "title": "Optimise Panel",
+      "year": "2026",
+      "category": {
+        "key": "utility",
+        "en": "Utility",
+        "fr": "Utilitaire"
+      },
+      "status": {
+        "en": "Active",
+        "fr": "Actif"
+      },
+      "summary": {
+        "en": "Lightweight Windows PC and gaming optimization panel (.NET 8 WPF) for system cleaning, process debloating, low-latency network tweaks, and FPS presets.",
+        "fr": "Panneau d'optimisation Windows léger pour PC et gaming (.NET 8 WPF) réunissant nettoyage système, gestion des processus, réglages réseau basse latence et profils FPS."
+      },
+      "description": {
+        "en": "Optimise Panel is a lightweight C# / .NET 8 WPF utility designed to streamline Windows performance and gaming responsiveness. It organizes tweaks into dedicated tabs — Optimise (Full Clean, Lite/Normal/Full Optimise, and Restore Point), Processes (background bloat and telemetry disabler), Sensi & FPS presets, Network & Power Tools (Cloudflare 1.1.1.1 DNS, Winsock repair, Ultimate Power Plan), and an isolated advanced tab — complete with Discord Rich Presence.",
+        "fr": "Optimise Panel est un utilitaire Windows léger en C# / .NET 8 WPF conçu pour améliorer les performances système et la réactivité en jeu. Il regroupe ses réglages dans des onglets dédiés : Optimisation (nettoyage complet, modes Lite/Normal/Complet et point de restauration), Processus (désactivation de la télémétrie et des tâches en arrière-plan), profils Sensibilité & FPS, Outils réseau et alimentation (DNS Cloudflare 1.1.1.1, réparation Winsock, mode Performances optimales) ainsi qu'un onglet avancé isolé, avec Discord Rich Presence intégré."
+      },
+      "highlights": {
+        "en": [
+          "One-click Full Clean, Lite / Normal / Full Optimise presets, and built-in Windows Restore Point safety",
+          "Process and telemetry manager, low-latency network tweaks, Cloudflare DNS (1.1.1.1), and Ultimate Power Plan",
+          "Dedicated Sensi & FPS gaming presets, isolated advanced tab, and live Discord Rich Presence"
+        ],
+        "fr": [
+          "Nettoyage complet, modes d'optimisation Lite / Normal / Complet en un clic et point de restauration Windows intégré",
+          "Gestion des processus et de la télémétrie, réglages réseau basse latence, DNS Cloudflare (1.1.1.1) et mode Performances optimales",
+          "Profils gaming Sensibilité & FPS dédiés, onglet avancé isolé et statut Discord Rich Presence en direct"
+        ]
+      },
+      "stack": [
+        "C#",
+        ".NET 8",
+        "WPF",
+        "Windows"
+      ],
+      "visualType": "optimise",
+      "image": "",
+      "liveUrl": "",
+      "repoUrl": "https://github.com/YassineM-Dev/JoyboyOptimisePanel",
+      "downloadUrl": "https://github.com/YassineM-Dev/JoyboyOptimisePanel/raw/main/JoyboyOptimisePanel.exe",
+      "downloads": [
+        {
+          "label": "Windows (.exe)",
+          "url": "https://github.com/YassineM-Dev/JoyboyOptimisePanel/raw/main/JoyboyOptimisePanel.exe"
+        },
+        {
+          "label": "Full Package (.zip)",
+          "url": "https://github.com/YassineM-Dev/JoyboyOptimisePanel/archive/refs/heads/main.zip"
+        }
+      ]
     }
   ]
 };

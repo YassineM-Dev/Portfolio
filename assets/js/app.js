@@ -92,30 +92,30 @@
       "projects.details": "Voir les détails",
       "projects.live": "Aperçu",
       "projects.download": "Télécharger",
-      "projects.downloadInstaller": "Télécharger l'installeur (.exe)",
+      "projects.downloadInstaller": "Télécharger l'installateur (.exe)",
       "projects.visitLive": "Ouvrir le site",
       "projects.code": "GitHub",
       "skills.kicker": "Savoir-faire",
       "skills.title": "Compétences & Langages",
-      "skills.coreTitle": "Compétences Clés",
-      "skills.langTitle": "Langages de Programmation",
+      "skills.coreTitle": "Compétences clés",
+      "skills.langTitle": "Langages de programmation",
       "about.kicker": "Parcours",
       "about.title": "À propos",
       "about.ownerKicker": "Fondateur",
       "about.ownerTitle": "Propriétaire de",
-      "reviews.kicker": "Retours Clients",
-      "reviews.title": "Avis Clients",
-      "reviews.viewAll": "Voir les avis",
+      "reviews.kicker": "Retours clients",
+      "reviews.title": "Avis clients",
+      "reviews.viewAll": "Voir tous les avis",
       "reviews.formTitle": "Laisser un avis",
       "reviews.ratingLabel": "Note (1 à 5 étoiles)",
       "reviews.nameLabel": "Votre nom",
       "reviews.serviceLabel": "Service (optionnel)",
       "reviews.commentLabel": "Votre avis",
       "reviews.namePlaceholder": "Votre nom",
-      "reviews.servicePlaceholder": "Dev Web, Montage, Store...",
+      "reviews.servicePlaceholder": "Dev web, montage vidéo, boutique...",
       "reviews.commentPlaceholder": "Partagez votre expérience...",
       "reviews.submit": "Publier l'avis",
-      "reviews.error": "Veuillez choisir une note (1–5 étoiles), saisir votre nom et écrire un avis.",
+      "reviews.error": "Veuillez choisir une note (1 à 5 étoiles), saisir votre nom et écrire un avis.",
       "reviews.saved": "Avis publié.",
       "reviews.seeAllLink": "Voir tous les avis",
       "reviews.reviewSingular": "avis",
@@ -125,23 +125,23 @@
       "contact.kicker": "Contact",
       "contact.title": "Travaillons ensemble.",
       "contact.desc":
-        "Un projet en tête, une question sur mes réalisations ou une opportunité à discuter ? Envoyez un message ou copiez mon email ci-dessous.",
+        "Un projet en tête, une question sur mes réalisations ou une opportunité à discuter ? Envoyez un message ou copiez mon e-mail ci-dessous.",
       "contact.copy": "Copier",
       "contact.copied": "Copié",
       "form.name": "Nom",
-      "form.email": "Email",
+      "form.email": "E-mail",
       "form.message": "Message",
       "form.namePlaceholder": "Votre nom",
       "form.emailPlaceholder": "vous@exemple.com",
       "form.messagePlaceholder": "Parlez-moi de votre projet...",
       "form.submit": "Envoyer",
-      "form.error": "Veuillez saisir votre nom, un email valide et un message.",
-      "form.sent": "Ouverture de votre client mail pour envoyer le message.",
+      "form.error": "Veuillez saisir votre nom, un e-mail valide et un message.",
+      "form.sent": "Ouverture de votre client de messagerie pour envoyer le message.",
       "footer.top": "Haut de page",
       "modal.highlights": "Points clés",
       "modal.stack": "Technologies",
       "modal.openLive": "Ouvrir le projet",
-      "modal.download": "Télécharger l'app",
+      "modal.download": "Télécharger l'application",
       "modal.viewCode": "Voir sur GitHub",
       "modal.noLinks": "Les liens du projet peuvent être ajoutés dans assets/js/data.js.",
     },
@@ -444,6 +444,40 @@
               </div>
               <div class="rt-footer">
                 <span>Windows &middot; Android &middot; iOS</span>
+                <span class="edu-live-pill">Ready</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (project.visualType === "optimise") {
+      return `
+        <div class="preview-canvas" aria-hidden="true">
+          <div class="mock-window">
+            <div class="mock-topbar">
+              <div class="mock-dots"><span></span><span></span><span></span></div>
+              <span class="mock-path">optimise-panel / win-x64 &middot; wpf</span>
+            </div>
+            <div class="opt-stage">
+              <div class="opt-modes">
+                <span class="opt-mode">Lite</span>
+                <span class="opt-mode">Normal</span>
+                <span class="opt-mode is-active">Full Optimise</span>
+              </div>
+              <div class="opt-grid">
+                <div class="opt-stat">
+                  <span class="opt-stat-label">Network</span>
+                  <span class="opt-stat-val">DNS 1.1.1.1</span>
+                </div>
+                <div class="opt-stat">
+                  <span class="opt-stat-label">Safety</span>
+                  <span class="opt-stat-val">Restore Point</span>
+                </div>
+              </div>
+              <div class="opt-footer">
+                <span>Clean &middot; Processes &middot; FPS</span>
                 <span class="edu-live-pill">Ready</span>
               </div>
             </div>
