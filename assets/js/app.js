@@ -7,6 +7,7 @@
   const UI_STRINGS = {
     en: {
       "nav.projects": "Projects",
+      "nav.editing": "Editing",
       "nav.skills": "Skills",
       "nav.about": "About",
       "nav.reviews": "Reviews",
@@ -25,6 +26,14 @@
       "projects.downloadInstaller": "Download Installer (.exe)",
       "projects.visitLive": "Open Live Site",
       "projects.code": "GitHub",
+      "editing.kicker": "Video Editing",
+      "editing.title": "Video Editor",
+      "editing.availability": "Open for clients",
+      "editing.workWithMe": "Work With Me",
+      "editing.toolsLabel": "Workflow & Tools",
+      "editing.ctaKicker": "Collaborate",
+      "editing.contactBtn": "Contact Me to Work Together",
+      "editing.prefillMessage": "Hi Yassine, I'd like to work with you on a video editing project.",
       "skills.kicker": "Expertise",
       "skills.title": "Skills & Languages",
       "skills.coreTitle": "Core Skills",
@@ -77,6 +86,7 @@
     },
     fr: {
       "nav.projects": "Projets",
+      "nav.editing": "Montage",
       "nav.skills": "Compétences",
       "nav.about": "À propos",
       "nav.reviews": "Avis",
@@ -95,6 +105,14 @@
       "projects.downloadInstaller": "Télécharger l'installateur (.exe)",
       "projects.visitLive": "Ouvrir le site",
       "projects.code": "GitHub",
+      "editing.kicker": "Montage vidéo",
+      "editing.title": "Monteur Vidéo",
+      "editing.availability": "Disponible",
+      "editing.workWithMe": "Travailler avec moi",
+      "editing.toolsLabel": "Outils & Workflow",
+      "editing.ctaKicker": "Collaboration",
+      "editing.contactBtn": "Me contacter pour collaborer",
+      "editing.prefillMessage": "Bonjour Yassine, j'aimerais collaborer avec vous sur un projet de montage vidéo.",
       "skills.kicker": "Savoir-faire",
       "skills.title": "Compétences & Langages",
       "skills.coreTitle": "Compétences clés",
@@ -180,6 +198,15 @@
     coreSkillsList: document.getElementById("core-skills-list"),
     languagesCount: document.getElementById("languages-count"),
     languagesGrid: document.getElementById("languages-grid"),
+    editorLead: document.getElementById("editor-lead"),
+    editorServicesGrid: document.getElementById("editor-services-grid"),
+    editorToolsList: document.getElementById("editor-tools-list"),
+    editorCtaTitle: document.getElementById("editor-cta-title"),
+    editorCtaDesc: document.getElementById("editor-cta-desc"),
+    editorPerksList: document.getElementById("editor-perks-list"),
+    editorDirectLinks: document.getElementById("editor-direct-links"),
+    editorHeaderCta: document.getElementById("editor-header-cta"),
+    editorContactCta: document.getElementById("editor-contact-cta"),
     aboutCopy: document.getElementById("about-copy"),
     ownerOfList: document.getElementById("owner-of-list"),
     reviewsCountBadge: document.getElementById("reviews-count-badge"),
@@ -609,6 +636,70 @@
     els.aboutCopy.innerHTML = Array.isArray(paragraphs)
       ? paragraphs.map((line) => `<p>${escapeHtml(line)}</p>`).join("")
       : "";
+
+    // Video Editor & Collaboration section
+    if (DATA.editor) {
+      const ed = DATA.editor;
+      if (els.editorLead) els.editorLead.textContent = localized(ed.lead);
+      if (els.editorCtaTitle) els.editorCtaTitle.textContent = localized(ed.ctaTitle);
+      if (els.editorCtaDesc) els.editorCtaDesc.textContent = localized(ed.ctaDesc);
+
+      if (els.editorServicesGrid && Array.isArray(ed.services)) {
+        els.editorServicesGrid.innerHTML = ed.services
+          .map(
+            (svc) => `
+            <div class="editor-service-tile">
+              <span class="editor-service-index mono">${escapeHtml(svc.index)}</span>
+              <h3 class="editor-service-title">${escapeHtml(localized(svc.title))}</h3>
+              <p class="editor-service-desc">${escapeHtml(localized(svc.desc))}</p>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      if (els.editorToolsList && Array.isArray(ed.tools)) {
+        els.editorToolsList.innerHTML = ed.tools
+          .map((tool) => `<span class="tag">${escapeHtml(tool)}</span>`)
+          .join("");
+      }
+
+      if (els.editorPerksList) {
+        const perks = localized(ed.perks);
+        els.editorPerksList.innerHTML = Array.isArray(perks)
+          ? perks
+              .map(
+                (perk) => `
+                <li class="editor-perk-item">
+                  <svg class="editor-perk-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span>${escapeHtml(perk)}</span>
+                </li>
+              `
+              )
+              .join("")
+          : "";
+      }
+
+      if (els.editorDirectLinks && Array.isArray(ed.links)) {
+        els.editorDirectLinks.innerHTML = ed.links
+          .map((link) => {
+            const isMail = String(link.url || "").startsWith("mailto:");
+            const attrs = isMail ? "" : ' target="_blank" rel="noopener noreferrer"';
+            return `
+              <a class="editor-direct-link" href="${escapeHtml(link.url)}"${attrs}>
+                <span class="editor-direct-main">
+                  <span class="editor-direct-label">${escapeHtml(localized(link.label))}</span>
+                  <span class="editor-direct-handle mono">${escapeHtml(link.handle)}</span>
+                </span>
+                <span class="owner-card-arrow" aria-hidden="true">${arrowUpRightIcon()}</span>
+              </a>
+            `;
+          })
+          .join("");
+      }
+    }
 
     // Core Skills (percentage bars)
     if (els.coreSkillsList && Array.isArray(DATA.coreSkills)) {
@@ -1607,6 +1698,19 @@
       }
     });
 
+    // Video Editor "Work With Me" shortcuts -> smoothly jump to contact form & prefill
+    [els.editorHeaderCta, els.editorContactCta].forEach((btn) => {
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        if (els.inputMessage && !els.inputMessage.value.trim()) {
+          els.inputMessage.value = t("editing.prefillMessage");
+        }
+        setTimeout(() => {
+          if (els.inputName) els.inputName.focus({ preventScroll: true });
+        }, 420);
+      });
+    });
+
     // Copy email
     els.copyEmailBtn.addEventListener("click", async () => {
       const email = DATA.profile.email;
@@ -1733,7 +1837,7 @@
     }
 
     const navLinks = document.querySelectorAll(".nav-link");
-    const sections = ["projects", "skills", "about", "reviews", "contact"]
+    const sections = ["projects", "editing", "skills", "about", "reviews", "contact"]
       .map((id) => document.getElementById(id))
       .filter(Boolean);
 

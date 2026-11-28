@@ -115,6 +115,112 @@ window.PORTFOLIO_DATA = {
     "Python",
     "SQL"
   ],
+  "editor": {
+    "lead": {
+      "en": "I edit clean, high-retention videos for content creators, gamers, and brands — combining sharp pacing, smooth velocity curves, custom color grading, and crisp 60 / 120 FPS delivery.",
+      "fr": "Je réalise des montages vidéo propres et percutants pour les créateurs de contenu, joueurs et marques — avec un rythme maîtrisé, des transitions fluides, un étalonnage sur mesure et un rendu net en 60 / 120 FPS."
+    },
+    "services": [
+      {
+        "index": "01",
+        "title": {
+          "en": "Short-Form Edits",
+          "fr": "Formats courts"
+        },
+        "desc": {
+          "en": "TikTok, Instagram Reels, and YouTube Shorts paced for maximum retention and smooth transitions.",
+          "fr": "TikTok, Instagram Reels et YouTube Shorts rythmés pour maximiser la rétention avec des transitions fluides."
+        }
+      },
+      {
+        "index": "02",
+        "title": {
+          "en": "Gaming Montages",
+          "fr": "Montages gaming"
+        },
+        "desc": {
+          "en": "Beat-synced highlights, velocity edits, clean sound design, and crisp 60 / 120 FPS mastering.",
+          "fr": "Temps forts synchronisés sur le rythme, effets de vélocité, sound design soigné et rendu 60 / 120 FPS."
+        }
+      },
+      {
+        "index": "03",
+        "title": {
+          "en": "Motion & Visual Effects",
+          "fr": "Motion & effets visuels"
+        },
+        "desc": {
+          "en": "After Effects compositing, custom color correction (4K CC), kinetic typography, and visual polish.",
+          "fr": "Compositing sur After Effects, étalonnage 4K sur mesure, typographie animée et finitions visuelles."
+        }
+      },
+      {
+        "index": "04",
+        "title": {
+          "en": "Creator & Promo Cuts",
+          "fr": "Vidéos créateurs & promo"
+        },
+        "desc": {
+          "en": "Polished edits tailored for YouTube channels, digital stores, product launches, and social campaigns.",
+          "fr": "Montages soignés pour chaînes YouTube, boutiques numériques, lancements produits et campagnes sociales."
+        }
+      }
+    ],
+    "tools": [
+      "After Effects",
+      "Premiere Pro",
+      "4K Color Grading",
+      "Motion Graphics",
+      "Sound Design",
+      "60 / 120 FPS"
+    ],
+    "ctaTitle": {
+      "en": "Want to work with me?",
+      "fr": "Envie de travailler avec moi ?"
+    },
+    "ctaDesc": {
+      "en": "Looking for a dedicated video editor for a single project or ongoing monthly content? Send me a message with your footage style and deadline — let's create something standout together.",
+      "fr": "Vous cherchez un monteur vidéo fiable pour un projet ponctuel ou une collaboration régulière ? Contactez-moi avec votre style de vidéo et vos délais pour lancer votre prochain montage."
+    },
+    "perks": {
+      "en": [
+        "Fast turnaround and direct communication from draft to final export",
+        "Custom editing style matched to your brand, channel, or gaming identity",
+        "Ready-to-post exports optimized for TikTok, Instagram Reels, and YouTube"
+      ],
+      "fr": [
+        "Délais rapides et communication directe du premier montage à l'export final",
+        "Style visuel sur mesure adapté à votre chaîne, marque ou univers gaming",
+        "Exports prêts à publier, optimisés pour TikTok, Instagram Reels et YouTube"
+      ]
+    },
+    "links": [
+      {
+        "label": {
+          "en": "Editing Portfolio",
+          "fr": "Portfolio montage"
+        },
+        "handle": "@joyboy_120fps",
+        "url": "https://instagram.com/joyboy_120fps"
+      },
+      {
+        "label": {
+          "en": "Direct Email",
+          "fr": "E-mail direct"
+        },
+        "handle": "yassinemami41@gmail.com",
+        "url": "mailto:yassinemami41@gmail.com?subject=Video%20Editing%20Collaboration"
+      },
+      {
+        "label": {
+          "en": "Presets & Packs",
+          "fr": "Presets & packs"
+        },
+        "handle": "Joyboy Store",
+        "url": "https://king-joyboy-dev.github.io/Joyboy/Store/index.html"
+      }
+    ]
+  },
   "reviews": [],
   "projects": [
     {

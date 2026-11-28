@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261128d" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261128e" />
   <script>
     // Apply saved theme before first paint to prevent flash
     (function () {
@@ -47,6 +47,7 @@
 
       <nav class="nav-links" id="primary-nav" aria-label="Primary navigation">
         <a href="#projects" class="nav-link" data-i18n="nav.projects">Projects</a>
+        <a href="#editing" class="nav-link" data-i18n="nav.editing">Editing</a>
         <a href="#skills" class="nav-link" data-i18n="nav.skills">Skills</a>
         <a href="#about" class="nav-link" data-i18n="nav.about">About</a>
         <a href="#reviews" class="nav-link" data-i18n="nav.reviews">Reviews</a>
@@ -182,6 +183,113 @@
               </button>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Video Editing & Collaboration -->
+    <section class="section section-bordered" id="editing">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <span class="section-kicker mono" data-i18n="editing.kicker">Video Editing</span>
+            <h2 class="section-title">
+              <span data-i18n="editing.title">Video Editor</span>
+              <span class="status-pill editor-status-pill">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="editor-availability" data-i18n="editing.availability">Open for clients</span>
+              </span>
+            </h2>
+          </div>
+
+          <a href="#contact" class="btn btn-primary" id="editor-header-cta">
+            <span data-i18n="editing.workWithMe">Work With Me</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </a>
+        </div>
+
+        <div class="editor-layout">
+          <div class="editor-main-card reveal">
+            <div class="editor-timeline-preview" aria-hidden="true">
+              <div class="mock-topbar">
+                <div class="mock-dots"><span></span><span></span><span></span></div>
+                <span class="mock-path">after-effects &middot; premiere-pro / 4k &middot; 120fps</span>
+              </div>
+              <div class="nle-stage">
+                <div class="nle-ruler mono">
+                  <span>00:00</span>
+                  <span>00:15</span>
+                  <span>00:30</span>
+                  <span>00:45</span>
+                  <span class="nle-fps-pill">60 / 120 FPS</span>
+                </div>
+                <div class="nle-tracks">
+                  <div class="nle-playhead"></div>
+                  <div class="nle-row">
+                    <span class="nle-label mono">V2</span>
+                    <div class="nle-lane">
+                      <span class="nle-clip is-accent" style="left: 6%; width: 34%;">Color &amp; CC</span>
+                      <span class="nle-clip is-accent" style="left: 46%; width: 44%;">Velocity &amp; VFX</span>
+                    </div>
+                  </div>
+                  <div class="nle-row">
+                    <span class="nle-label mono">V1</span>
+                    <div class="nle-lane">
+                      <span class="nle-clip" style="left: 0%; width: 28%;">Intro Cut</span>
+                      <span class="nle-clip" style="left: 30%; width: 38%;">Main Sequence</span>
+                      <span class="nle-clip" style="left: 70%; width: 30%;">Outro</span>
+                    </div>
+                  </div>
+                  <div class="nle-row">
+                    <span class="nle-label mono">A1</span>
+                    <div class="nle-lane">
+                      <span class="nle-clip is-audio" style="left: 0%; width: 100%;">Beat Sync &middot; SFX &amp; Mastering</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p class="editor-lead" id="editor-lead"></p>
+
+            <div class="editor-services-grid" id="editor-services-grid">
+              <!-- Rendered dynamically from data.js -->
+            </div>
+
+            <div class="editor-tools-wrap">
+              <span class="editor-tools-label mono" data-i18n="editing.toolsLabel">Workflow &amp; Tools</span>
+              <div class="tag-list" id="editor-tools-list">
+                <!-- Rendered dynamically from data.js -->
+              </div>
+            </div>
+          </div>
+
+          <aside class="editor-cta-card reveal">
+            <span class="section-kicker mono" data-i18n="editing.ctaKicker">Collaborate</span>
+            <h3 class="editor-cta-title" id="editor-cta-title">Want to work with me?</h3>
+            <p class="editor-cta-desc" id="editor-cta-desc"></p>
+
+            <ul class="editor-perks-list" id="editor-perks-list">
+              <!-- Rendered dynamically from data.js -->
+            </ul>
+
+            <div class="editor-cta-actions">
+              <a href="#contact" class="btn btn-primary editor-primary-btn" id="editor-contact-cta">
+                <span data-i18n="editing.contactBtn">Contact Me to Work Together</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14"></path>
+                  <path d="m12 5 7 7-7 7"></path>
+                </svg>
+              </a>
+
+              <div class="editor-direct-links" id="editor-direct-links">
+                <!-- Rendered dynamically from data.js -->
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
@@ -455,8 +563,8 @@
     </div>
   </div>
 
-  <script src="assets/js/data.js?v=20261128d" defer></script>
-  <script src="assets/js/reviews-store.js?v=20261128d" defer></script>
-  <script src="assets/js/app.js?v=20261128d" defer></script>
+  <script src="assets/js/data.js?v=20261128e" defer></script>
+  <script src="assets/js/reviews-store.js?v=20261128e" defer></script>
+  <script src="assets/js/app.js?v=20261128e" defer></script>
 </body>
 </html>
