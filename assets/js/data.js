@@ -490,6 +490,56 @@ window.PORTFOLIO_DATA = {
       "liveUrl": "",
       "repoUrl": "",
       "downloadUrl": ""
+    },
+    {
+      "id": "discord-nuke-bot",
+      "index": "08",
+      "title": "Discord Nuke Server Bot",
+      "year": "2026",
+      "category": {
+        "key": "discord-bot",
+        "en": "Discord Bot",
+        "fr": "Bot Discord"
+      },
+      "status": {
+        "en": "Private",
+        "fr": "Privé"
+      },
+      "summary": {
+        "en": "Private Python automation bot built with discord.py for rapid server reset workflows, bulk channel and role operations, and anti-nuke protection stress testing.",
+        "fr": "Bot d'automatisation privé en Python et discord.py conçu pour la réinitialisation rapide de serveurs, la gestion groupée des salons et rôles, et les tests de résistance anti-nuke."
+      },
+      "description": {
+        "en": "Discord Nuke Server Bot is a private Python and discord.py project built to automate rapid server reset and rebuild workflows and test anti-nuke protection rules in controlled environments. It uses asynchronous Discord API execution, PyInstaller packaging, and configurable command controls — kept strictly private with no public release.",
+        "fr": "Discord Nuke Server Bot est un projet privé en Python et discord.py conçu pour automatiser la réinitialisation complète de serveurs et tester la robustesse des protections anti-nuke en environnement contrôlé. Il repose sur l'exécution asynchrone de l'API Discord, un empaquetage via PyInstaller et des commandes configurables — conservé strictement privé sans distribution publique."
+      },
+      "highlights": {
+        "en": [
+          "Asynchronous Python and discord.py engine for bulk channel, role, and server-reset workflows",
+          "Built for controlled security stress testing and validating Discord anti-nuke defenses",
+          "Packaged CLI and desktop build via PyInstaller; kept strictly private with no public download"
+        ],
+        "fr": [
+          "Moteur asynchrone en Python et discord.py pour la gestion groupée des salons, rôles et réinitialisations",
+          "Conçu pour les tests de sécurité en environnement contrôlé et la validation des protections anti-nuke",
+          "Empaquetage CLI et bureau via PyInstaller ; projet conservé strictement privé sans téléchargement public"
+        ]
+      },
+      "privateNote": {
+        "en": "Private project — source code and builds are not publicly distributed.",
+        "fr": "Projet privé — le code source et les exécutables ne sont pas distribués publiquement."
+      },
+      "stack": [
+        "Python",
+        "discord.py",
+        "Discord API",
+        "PyInstaller"
+      ],
+      "visualType": "discord-nuke",
+      "image": "",
+      "liveUrl": "",
+      "repoUrl": "",
+      "downloadUrl": ""
     }
   ]
 };

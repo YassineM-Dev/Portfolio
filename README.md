@@ -13,6 +13,7 @@ Minimalist, fast, zero-dependency developer portfolio showcasing Yassine's deskt
 5. **[Routine App](https://github.com/YassineM-Dev/RoutineApp)** — Minimalist cross-platform daily routine organizer (`Windows .exe`, `Android .apk`, `iOS .ipa`) with custom schedules, tasks, prayer tracker, study list, notes, and `AR / FR / EN` support.
 6. **[Optimise Panel](https://github.com/YassineM-Dev/JoyboyOptimisePanel)** — Lightweight Windows PC and gaming optimization panel (`C#`, `.NET 8`, `WPF`) featuring system cleaning, process debloating, low-latency network tweaks, Cloudflare DNS (`1.1.1.1`), FPS presets, Restore Point safety, and Discord Rich Presence.
 7. **Discord System Bot** — All-in-one modular Discord server management system (`Python`, `discord.py`, `SQLite`, `Slash Commands`) featuring moderation, security protection, tickets, audit logs, greetings, autoroles, giveaways, voice tools, custom embeds, and social alerts.
+8. **Discord Nuke Server Bot** *(Private)* — Private `Python` / `discord.py` automation project built for rapid server reset workflows and controlled anti-nuke protection stress testing (no public release).
 
 ## Project Structure
 

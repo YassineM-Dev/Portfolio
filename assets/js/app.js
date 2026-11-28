@@ -523,6 +523,39 @@
       `;
     }
 
+    if (project.visualType === "discord-nuke") {
+      return `
+        <div class="preview-canvas" aria-hidden="true">
+          <div class="mock-window">
+            <div class="mock-topbar">
+              <div class="mock-dots"><span></span><span></span><span></span></div>
+              <span class="mock-path">discord-nuke-bot / private &middot; async</span>
+            </div>
+            <div class="nuke-stage">
+              <div class="nuke-banner">
+                <span class="nuke-badge">PRIVATE BUILD</span>
+                <span class="nuke-scope">Controlled Testing</span>
+              </div>
+              <div class="opt-grid">
+                <div class="opt-stat">
+                  <span class="opt-stat-label">Engine</span>
+                  <span class="opt-stat-val">AsyncIO &middot; API</span>
+                </div>
+                <div class="opt-stat">
+                  <span class="opt-stat-label">Scope</span>
+                  <span class="opt-stat-val">Reset &amp; Stress Test</span>
+                </div>
+              </div>
+              <div class="nuke-footer">
+                <span>Python &middot; discord.py &middot; PyInstaller</span>
+                <span class="nuke-pill">Private</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     return `
       <div class="preview-canvas" aria-hidden="true">
         <div class="mock-window">
@@ -1229,9 +1262,10 @@
         `<a class="btn btn-secondary" href="${escapeHtml(project.repoUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("modal.viewCode"))} ${arrowUpRightIcon()}</a>`
       );
     }
+    const fallbackNote = project.privateNote ? localized(project.privateNote) : t("modal.noLinks");
     els.modalActions.innerHTML = actions.length
       ? actions.join("")
-      : `<p class="modal-note mono">${escapeHtml(t("modal.noLinks"))}</p>`;
+      : `<p class="modal-note mono">${escapeHtml(fallbackNote)}</p>`;
 
     els.modal.hidden = false;
     els.modal.setAttribute("aria-hidden", "false");
