@@ -73,7 +73,7 @@
       "modal.openLive": "Open Live Project",
       "modal.download": "Download App",
       "modal.viewCode": "View on GitHub",
-      "modal.noLinks": "Project links can be added in assets/js/data.js at any time.",
+      "modal.noLinks": "Private project — get in touch for a live demo or custom setup.",
     },
     fr: {
       "nav.projects": "Projets",
@@ -143,7 +143,7 @@
       "modal.openLive": "Ouvrir le projet",
       "modal.download": "Télécharger l'application",
       "modal.viewCode": "Voir sur GitHub",
-      "modal.noLinks": "Les liens du projet peuvent être ajoutés dans assets/js/data.js.",
+      "modal.noLinks": "Projet privé — contactez-moi pour une démonstration ou une mise en place sur mesure.",
     },
   };
 
@@ -479,6 +479,43 @@
               <div class="opt-footer">
                 <span>Clean &middot; Processes &middot; FPS</span>
                 <span class="edu-live-pill">Ready</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (project.visualType === "discord-bot") {
+      return `
+        <div class="preview-canvas" aria-hidden="true">
+          <div class="mock-window">
+            <div class="mock-topbar">
+              <div class="mock-dots"><span></span><span></span><span></span></div>
+              <span class="mock-path">discord-system-bot / cogs &middot; slash</span>
+            </div>
+            <div class="bot-stage">
+              <div class="bot-grid">
+                <div class="bot-tile is-active">
+                  <span class="bot-code">MOD</span>
+                  <span class="bot-name">Moderation</span>
+                </div>
+                <div class="bot-tile">
+                  <span class="bot-code">SEC</span>
+                  <span class="bot-name">Protection</span>
+                </div>
+                <div class="bot-tile">
+                  <span class="bot-code">SYS</span>
+                  <span class="bot-name">Tickets &amp; Logs</span>
+                </div>
+                <div class="bot-tile">
+                  <span class="bot-code">AUTO</span>
+                  <span class="bot-name">Roles &amp; Alerts</span>
+                </div>
+              </div>
+              <div class="bot-footer">
+                <span>Python &middot; discord.py &middot; SQLite</span>
+                <span class="edu-live-pill">Online</span>
               </div>
             </div>
           </div>

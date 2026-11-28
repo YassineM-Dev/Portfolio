@@ -1581,6 +1581,74 @@ textarea {
   color: var(--text-muted);
 }
 
+/* Discord System Bot Visual */
+.bot-stage {
+  flex: 1;
+  padding: 13px 15px 11px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 9px;
+}
+
+.bot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.bot-tile {
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.bot-tile.is-active {
+  border-color: var(--highlight);
+  background: var(--highlight-soft);
+}
+
+.project-card:hover .bot-tile:not(.is-active) {
+  border-color: var(--border-strong);
+}
+
+.bot-code {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.bot-tile.is-active .bot-code {
+  color: var(--highlight);
+}
+
+.bot-name {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bot-footer {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
 /* Fallback Preview for Future Projects */
 .fallback-stage {
   flex: 1;

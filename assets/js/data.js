@@ -33,11 +33,11 @@ window.PORTFOLIO_DATA = {
     "about": {
       "en": [
         "I'm Yassine, a developer based in Tunisia focused on building reliable, straightforward software across desktop and the web. I care about clean interfaces, clear structure, and fast performance.",
-        "Each project here solves a real problem — from a cross-platform algorithmic IDE, an FFmpeg video compressor, and a Windows gaming optimization panel, to a daily routine organizer, a Baccalaureate revision platform with 65 summaries, and a custom gaming creator hub."
+        "Each project here solves a real problem — from a cross-platform algorithmic IDE, an FFmpeg video compressor, and a Windows gaming optimization panel, to a modular Discord system bot, a daily routine organizer, a Baccalaureate revision platform with 65 summaries, and a custom gaming creator hub."
       ],
       "fr": [
         "Je suis Yassine, développeur basé en Tunisie, spécialisé dans la création de logiciels de bureau et d'applications web fiables et soignés. J'accorde une attention particulière à la clarté, à la structure et à la performance.",
-        "Chaque projet présenté répond à un besoin concret : un IDE multiplateforme pour l'algorithmique, un utilitaire vidéo FFmpeg, un panneau d'optimisation Windows, un organisateur de routine quotidienne, une plateforme de révision du Bac avec 65 résumés et un site créateur gaming sur mesure."
+        "Chaque projet présenté répond à un besoin concret : un IDE multiplateforme pour l'algorithmique, un utilitaire vidéo FFmpeg, un panneau d'optimisation Windows, un système de bot Discord modulaire, un organisateur de routine quotidienne, une plateforme de révision du Bac avec 65 résumés et un site créateur gaming sur mesure."
       ]
     },
     "links": [
@@ -387,7 +387,7 @@ window.PORTFOLIO_DATA = {
           "url": "https://drive.usercontent.google.com/download?id=1EYew47cxIT-6p27gh4Ub02R4W1RpQ_VQ&export=download&confirm=t"
         }
       ],
-      "repoUrl": ""
+      "repoUrl": "https://github.com/YassineM-Dev/RoutineApp"
     },
     {
       "id": "optimise-panel",
@@ -444,6 +444,52 @@ window.PORTFOLIO_DATA = {
           "url": "https://github.com/YassineM-Dev/JoyboyOptimisePanel/archive/refs/heads/main.zip"
         }
       ]
+    },
+    {
+      "id": "discord-system-bot",
+      "index": "07",
+      "title": "Discord System Bot",
+      "year": "2026",
+      "category": {
+        "key": "discord-bot",
+        "en": "Discord Bot",
+        "fr": "Bot Discord"
+      },
+      "status": {
+        "en": "Active",
+        "fr": "Actif"
+      },
+      "summary": {
+        "en": "All-in-one modular Discord server management bot built with Python and discord.py featuring moderation, security protection, tickets, logs, autoroles, giveaways, and social alerts.",
+        "fr": "Bot Discord tout-en-un modulaire en Python et discord.py réunissant modération, sécurité serveur, tickets, journaux d'audit, rôles automatiques, concours et alertes sociales."
+      },
+      "description": {
+        "en": "Discord System Bot is an all-in-one server management system built in Python using discord.py slash commands and asynchronous SQLite storage (aiosqlite). Organized into modular cogs, it handles staff moderation and warning records, server protection and anti-abuse rules, interactive support tickets, automated audit logs, welcome greetings, autoroles, giveaways, temporary voice management, custom embeds, and social feed alerts.",
+        "fr": "Discord System Bot est un système complet de gestion de serveur développé en Python avec les commandes slash de discord.py et une base SQLite asynchrone (aiosqlite). Structuré en modules (cogs), il gère la modération et les avertissements, la protection du serveur, les tickets de support, les journaux d'audit, les messages de bienvenue, les rôles automatiques, les concours, les salons vocaux, les embeds personnalisés et les alertes sociales."
+      },
+      "highlights": {
+        "en": [
+          "Modular cog architecture covering Moderation, Security Protection, Tickets, Audit Logs, Greetings, Autoroles, and Giveaways",
+          "Slash command system with role/permission checks, custom embed builder, voice tools, and rotating live bot status",
+          "Asynchronous SQLite persistence (warnings, levels, economy) with social feed notifications and cloud-ready deployment"
+        ],
+        "fr": [
+          "Architecture modulaire en cogs couvrant modération, protection, tickets, journaux d'audit, bienvenue, rôles automatiques et concours",
+          "Commandes slash avec vérification des permissions, créateur d'embeds personnalisés, outils vocaux et statut dynamique",
+          "Persistance SQLite asynchrone (avertissements, niveaux, économie), alertes sociales et déploiement prêt pour le cloud"
+        ]
+      },
+      "stack": [
+        "Python",
+        "discord.py",
+        "SQLite",
+        "Slash Commands"
+      ],
+      "visualType": "discord-bot",
+      "image": "",
+      "liveUrl": "",
+      "repoUrl": "",
+      "downloadUrl": ""
     }
   ]
 };

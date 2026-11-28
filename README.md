@@ -10,8 +10,9 @@ Minimalist, fast, zero-dependency developer portfolio showcasing Yassine's deskt
 2. **[Compresseur App](https://github.com/YassineM-Dev/CompresseurApp)** — Self-contained Windows desktop utility (`C#`, `.NET 8`, `FFmpeg`, `Windows Forms`) for high-quality `libx264` CRF video compression, instant 60 / 120 FPS TikTok timestamp patching, and Discord Rich Presence.
 3. **[Bac For All](https://yassinem-dev.github.io/Bac-For-All/)** ([Source](https://github.com/YassineM-Dev/Bac-For-All)) — Educational revision platform featuring 65 structured summaries across all 6 Tunisian Baccalaureate sections, instant search, and progress tracking.
 4. **[Gaming Portfolio](https://king-joyboy-dev.github.io/Joyboy/)** — Official creator website for JOYBOY combining gaming, video editing links, animated stats, HTML5 Canvas effects, and an integrated digital store.
-5. **Routine App** — Minimalist cross-platform daily routine organizer (`Windows .exe`, `Android .apk`, `iOS .ipa`) with custom schedules, tasks, prayer tracker, study list, notes, and `AR / FR / EN` support.
+5. **[Routine App](https://github.com/YassineM-Dev/RoutineApp)** — Minimalist cross-platform daily routine organizer (`Windows .exe`, `Android .apk`, `iOS .ipa`) with custom schedules, tasks, prayer tracker, study list, notes, and `AR / FR / EN` support.
 6. **[Optimise Panel](https://github.com/YassineM-Dev/JoyboyOptimisePanel)** — Lightweight Windows PC and gaming optimization panel (`C#`, `.NET 8`, `WPF`) featuring system cleaning, process debloating, low-latency network tweaks, Cloudflare DNS (`1.1.1.1`), FPS presets, Restore Point safety, and Discord Rich Presence.
+7. **Discord System Bot** — All-in-one modular Discord server management system (`Python`, `discord.py`, `SQLite`, `Slash Commands`) featuring moderation, security protection, tickets, audit logs, greetings, autoroles, giveaways, voice tools, custom embeds, and social alerts.
 
 ## Project Structure
 
