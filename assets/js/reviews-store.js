@@ -115,6 +115,57 @@
     return `${yyyy}-${mm}-${dd}`;
   }
 
+  function getNotificationEmail() {
+    const email =
+      window.PORTFOLIO_DATA &&
+      window.PORTFOLIO_DATA.profile &&
+      typeof window.PORTFOLIO_DATA.profile.email === "string"
+        ? window.PORTFOLIO_DATA.profile.email.trim()
+        : "";
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return email;
+    return "yassinemami41@gmail.com";
+  }
+
+  function notifyOwnerByEmail(review) {
+    try {
+      if (typeof fetch !== "function" || !review) return;
+      const proto = window.location && window.location.protocol;
+      const host = window.location && window.location.hostname;
+      if (proto !== "https:" && proto !== "http:") return;
+      if (!host || host === "localhost" || host === "127.0.0.1") return;
+
+      const recipient = getNotificationEmail();
+      if (!recipient) return;
+
+      const rating = Math.min(5, Math.max(1, Math.round(Number(review.rating) || 5)));
+      const stars = `${rating} / 5`;
+
+      fetch(`https://formsubmit.co/ajax/${recipient}`, {
+        method: "POST",
+        keepalive: true,
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          _subject: `New Portfolio Review (${stars}) — ${review.name}`,
+          _template: "table",
+          _captcha: "false",
+          Reviewer: review.name,
+          Rating: stars,
+          Service: review.service || "Not specified",
+          Review: review.comment,
+          Date: review.date || formatIsoDate(new Date()),
+          Document_ID: review.id || "",
+          Page: window.location.href,
+          Manage_Reviews: "https://console.firebase.google.com/project/yassine-portfolio-review-857e0/firestore",
+        }),
+      }).catch(() => {
+        // Non-blocking: Firestore review is already saved permanently
+      });
+    } catch (e) {}
+  }
+
   function normalizeReview(item) {
     if (!item || typeof item !== "object") return null;
     const rating = Math.min(5, Math.max(1, Math.round(Number(item.rating) || 0)));
@@ -390,14 +441,16 @@
     try {
       const reviewRef = firestoreMod.doc(dbInstance, COLLECTION_NAME, uid);
       await firestoreMod.setDoc(reviewRef, payload);
-      writeSubmittedReceipt({
+      const publishedReview = {
         id: uid,
         name: name,
         service: service,
         rating: rating,
         comment: comment,
         date: isoDate,
-      });
+      };
+      writeSubmittedReceipt(publishedReview);
+      notifyOwnerByEmail(publishedReview);
       notifyListeners();
       return { ok: true, id: uid };
     } catch (err) {
