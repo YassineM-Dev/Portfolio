@@ -19,8 +19,8 @@ window.PORTFOLIO_DATA = {
       "fr": "SOFTWARE ENGINEER"
     },
     "subheadline": {
-      "en": "Software and web developer building Windows desktop tools, educational platforms, and clean web interfaces designed for real everyday use.",
-      "fr": "Développeur logiciel et web concevant des outils de bureau Windows, des plateformes éducatives et des interfaces web épurées, pensés pour un usage quotidien."
+      "en": "Software and web developer building Windows desktop tools, educational platforms, and clean web interfaces — also offering PC optimization, PC diagnostics, full Discord server setups, and video editing.",
+      "fr": "Développeur logiciel et web concevant des outils Windows, plateformes éducatives et interfaces épurées — proposant aussi optimisation et analyse PC, configuration complète de serveurs Discord et montage vidéo."
     },
     "location": {
       "en": "Tunisia",
@@ -114,6 +114,140 @@ window.PORTFOLIO_DATA = {
     "PHP",
     "Python",
     "SQL"
+  ],
+  "services": [
+    {
+      "id": "pc-optimiser",
+      "index": "01",
+      "icon": "gauge",
+      "title": {
+        "en": "PC Optimiser",
+        "fr": "Optimisation PC"
+      },
+      "desc": {
+        "en": "Deep Windows optimization for gaming and productivity: bloatware removal, low-latency network tweaks, FPS stability tuning, and safe Restore Point setup.",
+        "fr": "Optimisation Windows complète pour le gaming et la productivité : nettoyage système, réglages réseau basse latence, stabilité FPS et point de restauration sécurisé."
+      },
+      "tags": [
+        "Windows Tuning",
+        "FPS & Latency",
+        "Debloat"
+      ],
+      "prefill": {
+        "en": "Hi Yassine, I'd like to book your PC Optimiser service for my PC.",
+        "fr": "Bonjour Yassine, je souhaite réserver votre service d'optimisation PC."
+      }
+    },
+    {
+      "id": "video-editor",
+      "index": "02",
+      "icon": "film",
+      "title": {
+        "en": "Video Editor",
+        "fr": "Monteur Vidéo"
+      },
+      "desc": {
+        "en": "High-retention TikTok, Reels, Shorts, and gaming montages featuring After Effects VFX, velocity curves, 4K color grading, and crisp 60 / 120 FPS delivery.",
+        "fr": "Montages TikTok, Reels, Shorts et gaming à forte rétention avec effets After Effects, vélocité, étalonnage 4K et rendu fluide en 60 / 120 FPS."
+      },
+      "tags": [
+        "After Effects",
+        "Premiere Pro",
+        "60 / 120 FPS"
+      ],
+      "prefill": {
+        "en": "Hi Yassine, I'd like to work with you on a Video Editing project.",
+        "fr": "Bonjour Yassine, j'aimerais collaborer avec vous sur un projet de montage vidéo."
+      }
+    },
+    {
+      "id": "developer",
+      "index": "03",
+      "icon": "code",
+      "title": {
+        "en": "Software & Web Developer",
+        "fr": "Développeur Logiciel & Web"
+      },
+      "desc": {
+        "en": "Custom Windows desktop tools (.NET 8 / C# / Electron), fast responsive websites, web apps, and tailored automation scripts built for clean everyday performance.",
+        "fr": "Développement d'outils de bureau Windows (.NET 8 / C# / Electron), sites web rapides et responsives, applications web et automatisations sur mesure."
+      },
+      "tags": [
+        "Desktop Apps",
+        "Web Dev",
+        "Automation"
+      ],
+      "prefill": {
+        "en": "Hi Yassine, I need a custom Software / Web Development project.",
+        "fr": "Bonjour Yassine, j'ai un projet de développement logiciel / web à discuter."
+      }
+    },
+    {
+      "id": "discord-setup",
+      "index": "04",
+      "icon": "shield",
+      "title": {
+        "en": "Discord Server Full Setup",
+        "fr": "Configuration Serveur Discord"
+      },
+      "desc": {
+        "en": "Complete server architecture from scratch: structured channels, role hierarchy & permissions, anti-raid security, custom bots, ticket systems, logs, and clean branding.",
+        "fr": "Création et configuration complète de serveur Discord : salons structurés, rôles et permissions, sécurité anti-raid, bots sur mesure, tickets et journaux."
+      },
+      "tags": [
+        "Roles & Security",
+        "Custom Bots",
+        "Tickets & Logs"
+      ],
+      "prefill": {
+        "en": "Hi Yassine, I'd like a complete Discord Server Full Setup.",
+        "fr": "Bonjour Yassine, je souhaite une configuration complète de serveur Discord."
+      }
+    },
+    {
+      "id": "pc-analyser",
+      "index": "05",
+      "icon": "cpu",
+      "title": {
+        "en": "PC Analyser & Diagnostics",
+        "fr": "Analyse & Diagnostic PC"
+      },
+      "desc": {
+        "en": "Full hardware and software health check: bottleneck detection, thermal & power inspection, background process audit, crash troubleshooting, and upgrade advice.",
+        "fr": "Diagnostic complet matériel et logiciel : détection des goulots d'étranglement, températures, audit des processus, résolution de bugs et conseils d'amélioration."
+      },
+      "tags": [
+        "Diagnostics",
+        "Bottlenecks",
+        "Health Audit"
+      ],
+      "prefill": {
+        "en": "Hi Yassine, I'd like a PC Analyser & Diagnostics check for my system.",
+        "fr": "Bonjour Yassine, j'aimerais faire une analyse et un diagnostic complet de mon PC."
+      }
+    },
+    {
+      "id": "custom-more",
+      "index": "06",
+      "icon": "layers",
+      "title": {
+        "en": "Custom Services & More",
+        "fr": "Services sur mesure & plus"
+      },
+      "desc": {
+        "en": "Looking for custom Discord bots, editing presets, tech troubleshooting, or a combined multi-service bundle? Reach out with your needs for a custom solution.",
+        "fr": "Besoin d'un bot Discord personnalisé, de presets de montage, d'un dépannage technique ou d'un pack multi-services ? Contactez-moi pour une offre sur mesure."
+      },
+      "tags": [
+        "Custom Builds",
+        "Tech Support",
+        "Bundles"
+      ],
+      "prefill": {
+        "en": "Hi Yassine, I have a custom service request I'd like to discuss with you.",
+        "fr": "Bonjour Yassine, j'ai une demande de service sur mesure à vous proposer."
+      }
+    }
   ],
   "editor": {
     "lead": {

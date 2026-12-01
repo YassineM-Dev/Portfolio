@@ -7,6 +7,7 @@
   const UI_STRINGS = {
     en: {
       "nav.projects": "Projects",
+      "nav.services": "Services",
       "nav.editing": "Editing",
       "nav.skills": "Skills",
       "nav.about": "About",
@@ -26,6 +27,10 @@
       "projects.downloadInstaller": "Download Installer (.exe)",
       "projects.visitLive": "Open Live Site",
       "projects.code": "GitHub",
+      "services.kicker": "What I Offer",
+      "services.title": "Services",
+      "services.cta": "Request a Service",
+      "services.request": "Request this service",
       "editing.kicker": "Video Editing",
       "editing.title": "Video Editor",
       "editing.availability": "Open for clients",
@@ -51,7 +56,7 @@
       "reviews.serviceLabel": "Service (optional)",
       "reviews.commentLabel": "Your Review",
       "reviews.namePlaceholder": "Your name",
-      "reviews.servicePlaceholder": "Web Dev, Video Editing, Store...",
+      "reviews.servicePlaceholder": "PC Optimiser, Video Editing, Dev, Discord Setup, PC Analyser...",
       "reviews.commentPlaceholder": "Share your experience...",
       "reviews.submit": "Submit Review",
       "reviews.publishing": "Publishing...",
@@ -91,6 +96,7 @@
     },
     fr: {
       "nav.projects": "Projets",
+      "nav.services": "Services",
       "nav.editing": "Montage",
       "nav.skills": "Compétences",
       "nav.about": "À propos",
@@ -110,6 +116,10 @@
       "projects.downloadInstaller": "Télécharger l'installateur (.exe)",
       "projects.visitLive": "Ouvrir le site",
       "projects.code": "GitHub",
+      "services.kicker": "Prestations",
+      "services.title": "Services",
+      "services.cta": "Demander un service",
+      "services.request": "Demander ce service",
       "editing.kicker": "Montage vidéo",
       "editing.title": "Monteur Vidéo",
       "editing.availability": "Disponible",
@@ -135,7 +145,7 @@
       "reviews.serviceLabel": "Service (optionnel)",
       "reviews.commentLabel": "Votre avis",
       "reviews.namePlaceholder": "Votre nom",
-      "reviews.servicePlaceholder": "Dev web, montage vidéo, boutique...",
+      "reviews.servicePlaceholder": "Optimisation PC, Montage, Dev, Serveur Discord, Analyse PC...",
       "reviews.commentPlaceholder": "Partagez votre expérience...",
       "reviews.submit": "Publier l'avis",
       "reviews.publishing": "Publication...",
@@ -205,6 +215,8 @@
     sliderAutoplay: document.getElementById("slider-autoplay"),
     sliderPrev: document.getElementById("slider-prev"),
     sliderNext: document.getElementById("slider-next"),
+    servicesCount: document.getElementById("services-count"),
+    servicesGrid: document.getElementById("services-grid"),
     coreSkillsCount: document.getElementById("core-skills-count"),
     coreSkillsList: document.getElementById("core-skills-list"),
     languagesCount: document.getElementById("languages-count"),
@@ -313,6 +325,24 @@
 
   function downloadIcon() {
     return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>`;
+  }
+
+  function serviceIcon(kind) {
+    const attrs = `width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;
+    switch (kind) {
+      case "gauge":
+        return `<svg ${attrs}><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg>`;
+      case "film":
+        return `<svg ${attrs}><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M7 4v16M17 4v16M2 9h5M17 9h5M2 15h5M17 15h5"></path></svg>`;
+      case "code":
+        return `<svg ${attrs}><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>`;
+      case "shield":
+        return `<svg ${attrs}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>`;
+      case "cpu":
+        return `<svg ${attrs}><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path></svg>`;
+      default:
+        return `<svg ${attrs}><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>`;
+    }
   }
 
   function renderProjectPreview(project) {
@@ -659,6 +689,34 @@
     els.aboutCopy.innerHTML = Array.isArray(paragraphs)
       ? paragraphs.map((line) => `<p>${escapeHtml(line)}</p>`).join("")
       : "";
+
+    // Services section
+    if (els.servicesGrid && Array.isArray(DATA.services)) {
+      if (els.servicesCount) {
+        els.servicesCount.textContent = padCount(DATA.services.length);
+      }
+      els.servicesGrid.innerHTML = DATA.services
+        .map(
+          (svc) => `
+          <article class="service-card" data-service-id="${escapeHtml(svc.id)}">
+            <div class="service-card-top">
+              <span class="service-icon-box">${serviceIcon(svc.icon)}</span>
+              <span class="service-index mono">${escapeHtml(svc.index)}</span>
+            </div>
+            <h3 class="service-card-title">${escapeHtml(localized(svc.title))}</h3>
+            <p class="service-card-desc">${escapeHtml(localized(svc.desc))}</p>
+            <div class="tag-list service-tags">
+              ${(Array.isArray(svc.tags) ? svc.tags : []).map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}
+            </div>
+            <a href="#contact" class="service-card-cta" data-service-prefill="${escapeHtml(svc.id)}">
+              <span>${escapeHtml(t("services.request"))}</span>
+              ${arrowRightIcon()}
+            </a>
+          </article>
+        `
+        )
+        .join("");
+    }
 
     // Video Editor & Collaboration section
     if (DATA.editor) {
@@ -1786,6 +1844,22 @@
       }
     });
 
+    // Services cards -> smoothly jump to contact form & prefill requested service
+    if (els.servicesGrid) {
+      els.servicesGrid.addEventListener("click", (event) => {
+        const trigger = event.target.closest("[data-service-prefill]");
+        if (!trigger || !Array.isArray(DATA.services)) return;
+        const svcId = trigger.getAttribute("data-service-prefill");
+        const svc = DATA.services.find((item) => item.id === svcId);
+        if (svc && els.inputMessage) {
+          els.inputMessage.value = localized(svc.prefill);
+        }
+        setTimeout(() => {
+          if (els.inputName) els.inputName.focus({ preventScroll: true });
+        }, 420);
+      });
+    }
+
     // Video Editor "Work With Me" shortcuts -> smoothly jump to contact form & prefill
     [els.editorHeaderCta, els.editorContactCta].forEach((btn) => {
       if (!btn) return;
@@ -1963,7 +2037,7 @@
     }
 
     const navLinks = document.querySelectorAll(".nav-link");
-    const sections = ["projects", "editing", "skills", "about", "reviews", "contact"]
+    const sections = ["projects", "services", "editing", "skills", "about", "reviews", "contact"]
       .map((id) => document.getElementById(id))
       .filter(Boolean);
 

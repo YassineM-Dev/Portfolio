@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261201j" />
-  <script src="assets/js/theme-init.js?v=20261201j"></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261201k" />
+  <script src="assets/js/theme-init.js?v=20261201k"></script>
 </head>
 <body>
   <div class="custom-bg" aria-hidden="true">
@@ -37,6 +37,7 @@
 
       <nav class="nav-links" id="primary-nav" aria-label="Primary navigation">
         <a href="#projects" class="nav-link" data-i18n="nav.projects">Projects</a>
+        <a href="#services" class="nav-link" data-i18n="nav.services">Services</a>
         <a href="#editing" class="nav-link" data-i18n="nav.editing">Editing</a>
         <a href="#skills" class="nav-link" data-i18n="nav.skills">Skills</a>
         <a href="#about" class="nav-link" data-i18n="nav.about">About</a>
@@ -86,7 +87,7 @@
         </h1>
 
         <p class="hero-subtitle reveal" id="hero-subheadline">
-          Software and web developer building Windows desktop tools, educational platforms, and clean web interfaces designed for real everyday use.
+          Software and web developer building Windows desktop tools, educational platforms, and clean web interfaces — also offering PC optimization, PC diagnostics, full Discord server setups, and video editing.
         </p>
 
         <div class="hero-actions reveal">
@@ -173,6 +174,33 @@
               </button>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section class="section section-bordered" id="services">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <span class="section-kicker mono" data-i18n="services.kicker">What I Offer</span>
+            <h2 class="section-title">
+              <span data-i18n="services.title">Services</span>
+              <span class="count-badge mono" id="services-count">06</span>
+            </h2>
+          </div>
+
+          <a href="#contact" class="btn btn-secondary">
+            <span data-i18n="services.cta">Request a Service</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </a>
+        </div>
+
+        <div class="services-grid" id="services-grid">
+          <!-- Rendered dynamically from data.js -->
         </div>
       </div>
     </section>
@@ -425,7 +453,7 @@
 
               <div class="form-field">
                 <label for="review-service" data-i18n="reviews.serviceLabel">Service (optional)</label>
-                <input type="text" id="review-service" name="service" maxlength="80" placeholder="Web Dev, Video Editing, Store..." />
+                <input type="text" id="review-service" name="service" maxlength="80" placeholder="PC Optimiser, Video Editing, Dev, Discord Setup, PC Analyser..." />
               </div>
             </div>
 
@@ -557,8 +585,8 @@
     </div>
   </div>
 
-  <script src="assets/js/data.js?v=20261201f" defer></script>
-  <script src="assets/js/reviews-store.js?v=20261201j" defer></script>
-  <script src="assets/js/app.js?v=20261201j" defer></script>
+  <script src="assets/js/data.js?v=20261201k" defer></script>
+  <script src="assets/js/reviews-store.js?v=20261201k" defer></script>
+  <script src="assets/js/app.js?v=20261201k" defer></script>
 </body>
 </html>
