@@ -59,7 +59,20 @@
       const raw = localStorage.getItem(SUBMITTED_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === "object") return parsed;
+        if (parsed && typeof parsed === "object" && parsed.submitted === true) {
+          return {
+            submitted: true,
+            id: typeof parsed.id === "string" ? parsed.id.slice(0, 128) : "",
+            name: typeof parsed.name === "string" ? parsed.name.trim().slice(0, 80) : "",
+            service: typeof parsed.service === "string" ? parsed.service.trim().slice(0, 80) : "",
+            rating: parsed.rating ? Math.min(5, Math.max(1, Math.round(Number(parsed.rating) || 5))) : 0,
+            comment: typeof parsed.comment === "string" ? parsed.comment.trim().slice(0, 1000) : "",
+            date:
+              typeof parsed.date === "string" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(parsed.date)
+                ? parsed.date
+                : "",
+          };
+        }
       }
     } catch (e) {}
     if (readCookieFlag()) {
@@ -161,6 +174,7 @@
 
       fetch(`https://formsubmit.co/ajax/${recipient}`, {
         method: "POST",
+        referrerPolicy: "strict-origin-when-cross-origin",
         headers: {
           Accept: "application/json",
         },
@@ -511,11 +525,9 @@
     return `<span class="stars-row" aria-label="${rounded} out of 5 stars">${html}</span>`;
   }
 
-  window.REVIEWS_STORE = {
+  window.REVIEWS_STORE = Object.freeze({
     CACHE_KEY,
     SUBMITTED_KEY,
-    STORAGE_KEY: CACHE_KEY,
-    STATE_KEY: CACHE_KEY,
     ready: readyPromise,
     isSynced: () => hasCloudSync,
     hasSubmitted,
@@ -526,5 +538,5 @@
     getStats,
     starIcon,
     renderStars,
-  };
+  });
 })();

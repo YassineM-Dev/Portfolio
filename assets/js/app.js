@@ -242,6 +242,7 @@
     inputName: document.getElementById("input-name"),
     inputEmail: document.getElementById("input-email"),
     inputMessage: document.getElementById("input-message"),
+    contactWebsite: document.getElementById("contact-website"),
     formStatus: document.getElementById("form-status"),
     langToggle: document.getElementById("lang-toggle"),
     themeToggle: document.getElementById("theme-toggle"),
@@ -1763,9 +1764,7 @@
     window.addEventListener("storage", (event) => {
       if (
         window.REVIEWS_STORE &&
-        (event.key === window.REVIEWS_STORE.CACHE_KEY ||
-          event.key === window.REVIEWS_STORE.SUBMITTED_KEY ||
-          event.key === window.REVIEWS_STORE.STATE_KEY)
+        (event.key === window.REVIEWS_STORE.CACHE_KEY || event.key === window.REVIEWS_STORE.SUBMITTED_KEY)
       ) {
         renderReviewsSummary();
       }
@@ -1821,15 +1820,23 @@
       }, 1800);
     });
 
-    // Contact form (mailto fallback for static hosting)
+    // Contact form (mailto fallback for static hosting, with anti-bot & bounds checks)
     els.contactForm.addEventListener("submit", (event) => {
       event.preventDefault();
+      if ((els.contactWebsite && els.contactWebsite.value.trim() !== "") || Date.now() - PAGE_LOADED_AT < 1200) {
+        return;
+      }
+
       const name = els.inputName.value.trim();
       const email = els.inputEmail.value.trim();
       const message = els.inputMessage.value.trim();
-      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && email.length <= 160;
+      const targetEmail =
+        DATA.profile && typeof DATA.profile.email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(DATA.profile.email.trim())
+          ? DATA.profile.email.trim()
+          : "";
 
-      if (!name || !emailValid || !message) {
+      if (!name || name.length > 80 || !emailValid || !message || message.length > 2000 || !targetEmail) {
         els.formStatus.textContent = t("form.error");
         els.formStatus.className = "form-status is-error";
         return;
@@ -1837,7 +1844,7 @@
 
       const subject = encodeURIComponent(`Portfolio Inquiry — ${name}`);
       const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
-      window.location.href = `mailto:${DATA.profile.email}?subject=${subject}&body=${body}`;
+      window.location.href = `mailto:${targetEmail}?subject=${subject}&body=${body}`;
 
       els.formStatus.textContent = t("form.sent");
       els.formStatus.className = "form-status is-success";

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://formsubmit.co; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://formsubmit.co; frame-src 'none'; worker-src 'none'; media-src 'none'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Yassine — Portfolio</title>
   <meta name="description" content="Minimalist developer portfolio of Yassine featuring AlgoStudio, Compresseur App, Bac For All, Gaming Portfolio, Routine App, Optimise Panel, Discord System Bot, and Discord Nuke Server Bot." />
@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261201i" />
-  <script src="assets/js/theme-init.js?v=20261201h"></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261201j" />
+  <script src="assets/js/theme-init.js?v=20261201j"></script>
 </head>
 <body>
   <div class="custom-bg" aria-hidden="true">
@@ -475,18 +475,20 @@
           <form class="contact-form reveal" id="contact-form" novalidate>
             <div class="form-field">
               <label for="input-name" data-i18n="form.name">Name</label>
-              <input type="text" id="input-name" name="name" autocomplete="name" required placeholder="Your name" />
+              <input type="text" id="input-name" name="name" maxlength="80" autocomplete="name" required placeholder="Your name" />
             </div>
 
             <div class="form-field">
               <label for="input-email" data-i18n="form.email">Email</label>
-              <input type="email" id="input-email" name="email" autocomplete="email" required placeholder="you@example.com" />
+              <input type="email" id="input-email" name="email" maxlength="160" autocomplete="email" required placeholder="you@example.com" />
             </div>
 
             <div class="form-field">
               <label for="input-message" data-i18n="form.message">Message</label>
-              <textarea id="input-message" name="message" rows="4" required placeholder="Tell me about your project..."></textarea>
+              <textarea id="input-message" name="message" rows="4" maxlength="2000" required placeholder="Tell me about your project..."></textarea>
             </div>
+
+            <input type="text" class="hp-field" id="contact-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
             <div class="form-footer">
               <button type="submit" class="btn btn-primary" data-i18n="form.submit">Send Message</button>
@@ -556,7 +558,7 @@
   </div>
 
   <script src="assets/js/data.js?v=20261201f" defer></script>
-  <script src="assets/js/reviews-store.js?v=20261201i" defer></script>
-  <script src="assets/js/app.js?v=20261201i" defer></script>
+  <script src="assets/js/reviews-store.js?v=20261201j" defer></script>
+  <script src="assets/js/app.js?v=20261201j" defer></script>
 </body>
 </html>

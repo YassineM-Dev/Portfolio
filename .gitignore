@@ -8,6 +8,18 @@ desktop.ini
 .idea/
 *.swp
 
-# Dependencies & logs
+# Dependencies, build artifacts & logs
 node_modules/
 *.log
+firebase-debug*.log
+firestore-debug*.log
+
+# Private tools, assets & secrets (never commit publicly)
+control-panel/
+qr-code/
+email-mailer/
+.env
+.env.*
+*.key
+*.pem
+serviceAccount*.json

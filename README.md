@@ -1,8 +1,9 @@
 # Yassine — Portfolio
 
-Minimalist, fast, zero-dependency developer portfolio showcasing Yassine's desktop and web software projects.
+Minimalist, fast, security-hardened software & web developer portfolio showcasing Yassine's desktop tools, web platforms, Discord bots, video editing services, and live Cloud Firestore client reviews.
 
 **Live Site:** [yassinem-dev.github.io/Portfolio](https://yassinem-dev.github.io/Portfolio/)
+**Direct Review Page:** [yassinem-dev.github.io/Portfolio/review/](https://yassinem-dev.github.io/Portfolio/review/)
 
 ## Featured Projects
 
@@ -15,30 +16,43 @@ Minimalist, fast, zero-dependency developer portfolio showcasing Yassine's deskt
 7. **Discord System Bot** — All-in-one modular Discord server management system (`Python`, `discord.py`, `SQLite`, `Slash Commands`) featuring moderation, security protection, tickets, audit logs, greetings, autoroles, giveaways, voice tools, custom embeds, and social alerts.
 8. **Discord Nuke Server Bot** *(Private)* — Private `Python` / `discord.py` automation project built for rapid server reset workflows and controlled anti-nuke protection stress testing (no public release).
 
+## Security Highlights
+
+- **Strict Content Security Policy**: Zero `'unsafe-inline'` scripts (`script-src 'self' https://www.gstatic.com`), `frame-src 'none'`, `worker-src 'none'`, `object-src 'none'`, `base-uri 'self'`, and `Referrer-Policy: strict-origin-when-cross-origin`.
+- **XSS & Clickjacking Protection**: Full HTML escaping, `safeUrl()` protocol filtering, `rel="noopener noreferrer"` on all external links, frozen store exports, and clickjacking frame-busting in `theme-init.js`.
+- **Cloud Firestore Rules**: Strict server-side enforcement of 1 permanent, immutable review per Firebase Anonymous Auth UID (`allow update, delete: if false`), bounded queries (`<= 100`), exact-field schema & `serverTimestamp()` validation, and default-deny on all other paths.
+- **Anti-Bot Guards**: Off-screen honeypot fields, minimum interaction timing checks, client cooldown throttling, and RFC 9116 `.well-known/security.txt`.
+
 ## Project Structure
 
 ```text
 Portfolio/
 ├── index.html
 ├── reviews.html
+├── review/
+│   └── index.html
 ├── favicon.ico
+├── robots.txt
 ├── .nojekyll
 ├── .gitignore
+├── .firebaserc
+├── firebase.json
+├── firestore.rules
+├── firestore.indexes.json
 ├── README.md
+├── .well-known/
+│   └── security.txt
 └── assets/
     ├── favicon.svg
     ├── css/
     │   └── styles.css
     └── js/
+        ├── theme-init.js
         ├── data.js
         ├── reviews-store.js
         ├── app.js
         └── reviews.js
 ```
-
-## Adding a Project
-
-Edit `assets/js/data.js` and append a new entry to the `projects` array. The project counter, category filter tabs, cards, and modal update automatically.
 
 ## Contact
 

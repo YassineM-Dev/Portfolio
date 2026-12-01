@@ -525,11 +525,7 @@
     }
 
     window.addEventListener("storage", (event) => {
-      if (
-        event.key === STORE.CACHE_KEY ||
-        event.key === STORE.SUBMITTED_KEY ||
-        event.key === STORE.STATE_KEY
-      ) {
+      if (event.key === STORE.CACHE_KEY || event.key === STORE.SUBMITTED_KEY) {
         renderPage();
       }
     });
