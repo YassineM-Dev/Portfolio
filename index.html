@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261128e" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261201" />
   <script>
     // Apply saved theme before first paint to prevent flash
     (function () {
@@ -430,18 +430,18 @@
             <div class="review-form-row">
               <div class="form-field">
                 <label for="review-name" data-i18n="reviews.nameLabel">Your Name</label>
-                <input type="text" id="review-name" name="name" required placeholder="Your name" />
+                <input type="text" id="review-name" name="name" maxlength="80" required placeholder="Your name" />
               </div>
 
               <div class="form-field">
                 <label for="review-service" data-i18n="reviews.serviceLabel">Service (optional)</label>
-                <input type="text" id="review-service" name="service" placeholder="Web Dev, Video Editing, Store..." />
+                <input type="text" id="review-service" name="service" maxlength="80" placeholder="Web Dev, Video Editing, Store..." />
               </div>
             </div>
 
             <div class="form-field">
               <label for="review-comment" data-i18n="reviews.commentLabel">Your Review</label>
-              <textarea id="review-comment" name="comment" rows="3" required placeholder="Share your experience..."></textarea>
+              <textarea id="review-comment" name="comment" rows="3" minlength="2" maxlength="1000" required placeholder="Share your experience..."></textarea>
             </div>
 
             <div class="form-footer">
@@ -563,8 +563,8 @@
     </div>
   </div>
 
-  <script src="assets/js/data.js?v=20261128e" defer></script>
-  <script src="assets/js/reviews-store.js?v=20261128e" defer></script>
-  <script src="assets/js/app.js?v=20261128e" defer></script>
+  <script src="assets/js/data.js?v=20261201" defer></script>
+  <script src="assets/js/reviews-store.js?v=20261201" defer></script>
+  <script src="assets/js/app.js?v=20261201" defer></script>
 </body>
 </html>

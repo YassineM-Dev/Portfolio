@@ -1,87 +1,176 @@
 /**
  * Shared Client Reviews Store — Yassine Portfolio
- * Persists all review additions, edits, and deletions reliably across
- * index.html and reviews.html via localStorage (plus optional Firestore sync).
+ * Backed by Firebase Cloud Firestore (real-time global sync + immutable non-deletable rules).
+ * Local storage is used strictly as a read-through cache for instant first paint.
  */
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "yassine_portfolio_reviews_v1";
-  const STATE_KEY = "yassine_portfolio_reviews_state_v2";
+  const FIREBASE_SDK_VERSION = "11.6.0";
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyBXORn6ibnx8IhjblinAwXolitpUFP_yIE",
+    authDomain: "yassine-portfolio-review-857e0.firebaseapp.com",
+    projectId: "yassine-portfolio-review-857e0",
+    storageBucket: "yassine-portfolio-review-857e0.firebasestorage.app",
+    messagingSenderId: "1064891554308",
+    appId: "1:1064891554308:web:4af12deb04fee268953351",
+  };
 
-  function readState() {
+  const CACHE_KEY = "yassine_portfolio_reviews_cloud_v3";
+  const COLLECTION_NAME = "reviews";
+  const QUERY_LIMIT = 100;
+
+  let cachedItems = readCache();
+  let hasCloudSync = false;
+  let dbInstance = null;
+  let firestoreMod = null;
+  let initError = null;
+  const listeners = new Set();
+
+  function readCache() {
     try {
-      const raw = localStorage.getItem(STATE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === "object") {
-          return {
-            items: Array.isArray(parsed.items) ? parsed.items : [],
-            deletedIds: Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [],
-          };
-        }
-      }
-      // Migrate smoothly from v1 storage if present
-      const legacyRaw = localStorage.getItem(STORAGE_KEY);
-      if (legacyRaw) {
-        const legacy = JSON.parse(legacyRaw);
-        if (Array.isArray(legacy)) {
-          const migrated = { items: legacy, deletedIds: [] };
-          writeState(migrated);
-          return migrated;
-        }
-      }
-    } catch (e) {}
-    return { items: [], deletedIds: [] };
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.map(normalizeReview).filter(isValidReview) : [];
+    } catch (e) {
+      return [];
+    }
   }
 
-  function writeState(state) {
+  function writeCache(list) {
     try {
-      localStorage.setItem(STATE_KEY, JSON.stringify(state));
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+      localStorage.setItem(CACHE_KEY, JSON.stringify(list));
+    } catch (e) {}
+  }
+
+  function notifyListeners() {
+    listeners.forEach((fn) => {
+      try {
+        fn();
+      } catch (e) {}
+    });
+  }
+
+  function formatIsoDate(dateObj) {
+    const d = dateObj instanceof Date && !Number.isNaN(dateObj.getTime()) ? dateObj : new Date();
+    const yyyy = d.getUTCFullYear();
+    const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+    const dd = String(d.getUTCDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  function normalizeReview(item) {
+    if (!item || typeof item !== "object") return null;
+    const rating = Math.min(5, Math.max(1, Math.round(Number(item.rating) || 0)));
+    let createdAtMs = Number(item.createdAtMs) || 0;
+    if (!createdAtMs && item.createdAt) {
+      if (typeof item.createdAt.toMillis === "function") {
+        createdAtMs = item.createdAt.toMillis();
+      } else if (typeof item.createdAt.seconds === "number") {
+        createdAtMs = item.createdAt.seconds * 1000;
+      }
+    }
+    const dateStr =
+      typeof item.date === "string" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(item.date)
+        ? item.date
+        : formatIsoDate(createdAtMs ? new Date(createdAtMs) : new Date());
+
+    return {
+      id: String(item.id || ""),
+      name: String(item.name || "").trim().slice(0, 80),
+      service: String(item.service || "").trim().slice(0, 80),
+      rating: rating,
+      comment: String(item.comment || "").trim().slice(0, 1000),
+      date: dateStr,
+      createdAtMs: createdAtMs || Date.now(),
+    };
+  }
+
+  function isValidReview(r) {
+    return Boolean(r && r.name && r.comment && r.comment.length >= 2 && r.rating >= 1 && r.rating <= 5);
+  }
+
+  async function initCloudFirestore() {
+    try {
+      const [appMod, fsMod] = await Promise.all([
+        import(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/firebase-app.js`),
+        import(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/firebase-firestore.js`),
+      ]);
+
+      const app =
+        appMod.getApps().length > 0 ? appMod.getApps()[0] : appMod.initializeApp(FIREBASE_CONFIG);
+      const db = fsMod.getFirestore(app);
+      dbInstance = db;
+      firestoreMod = fsMod;
+
+      const reviewsQuery = fsMod.query(
+        fsMod.collection(db, COLLECTION_NAME),
+        fsMod.orderBy("createdAt", "desc"),
+        fsMod.limit(QUERY_LIMIT)
+      );
+
+      fsMod.onSnapshot(
+        reviewsQuery,
+        (snapshot) => {
+          const fresh = [];
+          snapshot.forEach((docSnap) => {
+            const raw = docSnap.data({ serverTimestamps: "estimate" }) || {};
+            const norm = normalizeReview({
+              id: docSnap.id,
+              name: raw.name,
+              service: raw.service,
+              rating: raw.rating,
+              comment: raw.comment,
+              date: raw.date,
+              createdAt: raw.createdAt,
+            });
+            if (isValidReview(norm)) {
+              fresh.push(norm);
+            }
+          });
+
+          fresh.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+          cachedItems = fresh;
+          hasCloudSync = true;
+          writeCache(fresh);
+          notifyListeners();
+        },
+        (err) => {
+          initError = err;
+          console.error("Firestore reviews listener error:", err);
+        }
+      );
+
       return true;
-    } catch (e) {
+    } catch (err) {
+      initError = err;
+      console.error("Failed to initialize Firestore reviews:", err);
       return false;
     }
   }
 
-  function normalizeReview(item, owned) {
-    const rating = Math.min(5, Math.max(1, Math.round(Number(item.rating) || 0)));
-    return {
-      id: String(item.id || `rev-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
-      name: String(item.name || "").trim(),
-      service: String(item.service || "").trim(),
-      rating: rating,
-      comment: String(item.comment || "").trim(),
-      date: String(item.date || new Date().toISOString().slice(0, 10)),
-      updatedAt: item.updatedAt ? String(item.updatedAt) : "",
-      isLocal: typeof item.isLocal === "boolean" ? item.isLocal : Boolean(owned),
-    };
-  }
+  const readyPromise = initCloudFirestore();
 
   function getAll() {
-    const state = readState();
-    const deleted = new Set(state.deletedIds);
-    const localMap = new Map();
+    const map = new Map();
     const merged = [];
 
-    state.items
-      .map((item) => normalizeReview(item, true))
-      .filter((r) => r.name && r.comment && !deleted.has(r.id))
-      .forEach((r) => {
-        localMap.set(r.id, r);
-        merged.push(r);
-      });
+    cachedItems.forEach((item) => {
+      if (isValidReview(item) && !map.has(item.id)) {
+        map.set(item.id, true);
+        merged.push(item);
+      }
+    });
 
     const seedItems =
       window.PORTFOLIO_DATA && Array.isArray(window.PORTFOLIO_DATA.reviews)
-        ? window.PORTFOLIO_DATA.reviews
-            .map((item) => normalizeReview(item, false))
-            .filter((r) => r.name && r.comment)
+        ? window.PORTFOLIO_DATA.reviews.map(normalizeReview).filter(isValidReview)
         : [];
 
     seedItems.forEach((seed) => {
-      if (!deleted.has(seed.id) && !localMap.has(seed.id)) {
+      if (!map.has(seed.id)) {
+        map.set(seed.id, true);
         merged.push(seed);
       }
     });
@@ -89,87 +178,55 @@
     return merged;
   }
 
-  function getById(id) {
-    return getAll().find((r) => r.id === id) || null;
+  async function add(entry) {
+    const rating = Math.round(Number(entry && entry.rating));
+    const name = String((entry && entry.name) || "").trim();
+    const service = String((entry && entry.service) || "").trim();
+    const comment = String((entry && entry.comment) || "").trim();
+
+    if (
+      !name ||
+      name.length > 80 ||
+      service.length > 80 ||
+      comment.length < 2 ||
+      comment.length > 1000 ||
+      !(rating >= 1 && rating <= 5)
+    ) {
+      return { ok: false, reason: "validation" };
+    }
+
+    const initialized = await readyPromise;
+    if (!initialized || !dbInstance || !firestoreMod) {
+      return { ok: false, reason: "network", error: initError };
+    }
+
+    const payload = {
+      name: name,
+      service: service,
+      rating: rating,
+      comment: comment,
+      date: formatIsoDate(new Date()),
+      createdAt: firestoreMod.serverTimestamp(),
+    };
+
+    try {
+      const docRef = await firestoreMod.addDoc(
+        firestoreMod.collection(dbInstance, COLLECTION_NAME),
+        payload
+      );
+      return { ok: true, id: docRef.id };
+    } catch (err) {
+      console.error("Failed to publish review to Firestore:", err);
+      return { ok: false, reason: "network", error: err };
+    }
   }
 
-  function add(entry) {
-    const rating = Math.round(Number(entry.rating));
-    const name = String(entry.name || "").trim();
-    const comment = String(entry.comment || "").trim();
-    const service = String(entry.service || "").trim();
-
-    if (!name || !comment || !(rating >= 1 && rating <= 5)) {
-      return null;
-    }
-
-    const review = normalizeReview(
-      {
-        id: `rev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        name: name,
-        service: service,
-        rating: rating,
-        comment: comment,
-        date: new Date().toISOString().slice(0, 10),
-        isLocal: true,
-      },
-      true
-    );
-
-    const state = readState();
-    state.deletedIds = state.deletedIds.filter((d) => d !== review.id);
-    state.items.unshift(review);
-    writeState(state);
-    return review;
-  }
-
-  function update(id, changes) {
-    if (!id) return null;
-    const existing = getById(id);
-    if (!existing) return null;
-
-    const rating = Math.round(Number(changes.rating));
-    const name = String(changes.name || "").trim();
-    const comment = String(changes.comment || "").trim();
-    const service = String(changes.service || "").trim();
-
-    if (!name || !comment || !(rating >= 1 && rating <= 5)) {
-      return null;
-    }
-
-    const updated = normalizeReview(
-      {
-        ...existing,
-        name: name,
-        service: service,
-        rating: rating,
-        comment: comment,
-        updatedAt: new Date().toISOString().slice(0, 10),
-        isLocal: true,
-      },
-      true
-    );
-
-    const state = readState();
-    const idx = state.items.findIndex((r) => r.id === id);
-    if (idx >= 0) {
-      state.items[idx] = updated;
-    } else {
-      state.items.unshift(updated);
-    }
-    state.deletedIds = state.deletedIds.filter((d) => d !== id);
-    writeState(state);
-    return updated;
-  }
-
-  function remove(id) {
-    if (!id) return false;
-    const state = readState();
-    state.items = state.items.filter((r) => r.id !== id);
-    if (!state.deletedIds.includes(id)) {
-      state.deletedIds.push(id);
-    }
-    return writeState(state);
+  function subscribe(listener) {
+    if (typeof listener !== "function") return function () {};
+    listeners.add(listener);
+    return function () {
+      listeners.delete(listener);
+    };
   }
 
   function getStats(list) {
@@ -203,13 +260,14 @@
   }
 
   window.REVIEWS_STORE = {
-    STATE_KEY,
-    STORAGE_KEY,
+    CACHE_KEY,
+    STORAGE_KEY: CACHE_KEY,
+    STATE_KEY: CACHE_KEY,
+    ready: readyPromise,
+    isSynced: () => hasCloudSync,
     getAll,
-    getById,
     add,
-    update,
-    remove,
+    subscribe,
     getStats,
     starIcon,
     renderStars,

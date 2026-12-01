@@ -1,0 +1,139 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures:
+//
+// Collection: reviews
+// Document ID: Auto-generated Firestore ID (or client ID, 1–128 chars)
+// Access Model:
+//   - Explicitly public portfolio Client Reviews showcase (no Firebase Auth).
+//   - Contains NO PII (no emails, phone numbers, IP addresses, or private data).
+//   - Public `get` for single review reads; bounded `list` (`limit <= 100`) to
+//     support `orderBy("createdAt", "desc"), limit(100)` while preventing
+//     unbounded collection scrapes.
+//   - Public `create` with strict schema, type, length, format, and server
+//     timestamp validation.
+//   - Strictly immutable and non-deletable from client SDKs (`update` and
+//     `delete` are unconditionally denied; moderation is performed via Firebase
+//     Console or trusted server Admin SDK only).
+// Fields:
+//   - name: string (required, 1–80 chars, non-blank single-line) - Reviewer display name
+//   - service: string (required key, 0–80 chars, empty string allowed) - Optional service tag
+//   - rating: int (required, integer 1–5) - Star rating
+//   - comment: string (required, 2–1000 chars, non-blank, multiline allowed) - Review body
+//   - date: string (required, exact 10 chars YYYY-MM-DD) - Display date string (format-validated)
+//   - createdAt: timestamp (required, must equal request.time / serverTimestamp(), immutable) - Authoritative creation time
+//
+// All other collections and subcollections are explicitly denied by default.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Validate that the incoming document contains all required fields
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the incoming document contains only allowed fields (prevents schema pollution)
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate exact set of keys (neither missing required keys nor extra unknown keys)
+    function hasExactFields(fields) {
+      return hasOnlyAllowedFields(fields) && hasRequiredFields(fields);
+    }
+
+    // Validate document ID length to prevent oversized keys
+    function isValidDocumentId(docId) {
+      return docId is string && docId.size() >= 1 && docId.size() <= 128;
+    }
+
+    // Validate a required single-line string with length bounds and at least one non-whitespace char
+    function isValidSingleLineText(val, minLen, maxLen) {
+      return val is string &&
+        val.size() >= minLen &&
+        val.size() <= maxLen &&
+        val.matches('.*\\S.*');
+    }
+
+    // Validate a required multi-line string (e.g. textarea) with length bounds and at least one non-whitespace char
+    // Uses (?s) dotall mode in RE2 so newlines in legitimate multi-line reviews are accepted
+    function isValidMultiLineText(val, minLen, maxLen) {
+      return val is string &&
+        val.size() >= minLen &&
+        val.size() <= maxLen &&
+        val.matches('(?s).*\\S.*');
+    }
+
+    // Validate a string field that may be empty ("") up to maxLen chars
+    function isValidBoundedString(val, minLen, maxLen) {
+      return val is string &&
+        val.size() >= minLen &&
+        val.size() <= maxLen;
+    }
+
+    // Validate YYYY-MM-DD date string format (validates format & month/day ranges; createdAt is the authoritative timestamp)
+    function isValidIsoDateOnly(dateStr) {
+      return dateStr is string &&
+        dateStr.size() == 10 &&
+        dateStr.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+    }
+
+    // Enforce bounded list queries to prevent unbounded collection scrapes
+    function isValidReviewsListQuery() {
+      return request.query.limit != null &&
+        request.query.limit > 0 &&
+        request.query.limit <= 100;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    // Strictly validate a Client Review document payload
+    function isValidReview(data) {
+      return hasExactFields(['name', 'service', 'rating', 'comment', 'date', 'createdAt']) &&
+        isValidSingleLineText(data.name, 1, 80) &&
+        isValidBoundedString(data['service'], 0, 80) &&
+        data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+        isValidMultiLineText(data.comment, 2, 1000) &&
+        isValidIsoDateOnly(data.date) &&
+        data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Public Client Reviews collection
+    match /reviews/{reviewId} {
+      // Public single-document read
+      allow get: if true;
+
+      // Bounded public list query (allows orderBy("createdAt", "desc"), limit(100))
+      allow list: if isValidReviewsListQuery();
+
+      // Public create only with strict schema, type, size, format, and serverTimestamp() validation
+      allow create: if isValidDocumentId(reviewId) && isValidReview(request.resource.data);
+
+      // Strictly immutable & non-deletable from client SDKs
+      // (If client updates are ever enabled in the future, must pair ownership checks with isValidReview() and immutable field guards)
+      allow update, delete: if false;
+    }
+
+    // Explicit default-deny fallback for all other collections and subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

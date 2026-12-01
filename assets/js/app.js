@@ -54,8 +54,10 @@
       "reviews.servicePlaceholder": "Web Dev, Video Editing, Store...",
       "reviews.commentPlaceholder": "Share your experience...",
       "reviews.submit": "Submit Review",
-      "reviews.error": "Please choose a rating (1–5 stars), enter your name, and write a review.",
-      "reviews.saved": "Review published.",
+      "reviews.publishing": "Publishing...",
+      "reviews.error": "Please choose 1–5 stars, enter your name, and write at least 2 characters.",
+      "reviews.networkError": "Could not publish right now. Please check your connection and try again.",
+      "reviews.saved": "Review published permanently for everyone.",
       "reviews.seeAllLink": "View all reviews",
       "reviews.reviewSingular": "review",
       "reviews.reviewPlural": "reviews",
@@ -133,8 +135,10 @@
       "reviews.servicePlaceholder": "Dev web, montage vidéo, boutique...",
       "reviews.commentPlaceholder": "Partagez votre expérience...",
       "reviews.submit": "Publier l'avis",
-      "reviews.error": "Veuillez choisir une note (1 à 5 étoiles), saisir votre nom et écrire un avis.",
-      "reviews.saved": "Avis publié.",
+      "reviews.publishing": "Publication...",
+      "reviews.error": "Veuillez choisir 1 à 5 étoiles, saisir votre nom et écrire au moins 2 caractères.",
+      "reviews.networkError": "Impossible de publier pour le moment. Vérifiez votre connexion et réessayez.",
+      "reviews.saved": "Avis publié définitivement pour tout le monde.",
       "reviews.seeAllLink": "Voir tous les avis",
       "reviews.reviewSingular": "avis",
       "reviews.reviewPlural": "avis",
@@ -1671,12 +1675,16 @@
       });
     }
 
-    // Keep reviews synced across tabs and browser back/forward cache
+    // Keep reviews synced live from Cloud Firestore and across browser tabs
+    if (window.REVIEWS_STORE && typeof window.REVIEWS_STORE.subscribe === "function") {
+      window.REVIEWS_STORE.subscribe(renderReviewsSummary);
+    }
+
     window.addEventListener("storage", (event) => {
       if (
         window.REVIEWS_STORE &&
-        (event.key === window.REVIEWS_STORE.STATE_KEY ||
-          event.key === window.REVIEWS_STORE.STORAGE_KEY)
+        (event.key === window.REVIEWS_STORE.CACHE_KEY ||
+          event.key === window.REVIEWS_STORE.STATE_KEY)
       ) {
         renderReviewsSummary();
       }
@@ -1778,41 +1786,62 @@
       });
     }
 
-    // Client review submission
+    // Client review submission (permanent public publish via Cloud Firestore)
     if (els.reviewForm && window.REVIEWS_STORE) {
-      els.reviewForm.addEventListener("submit", (event) => {
+      let submittingReview = false;
+      els.reviewForm.addEventListener("submit", async (event) => {
         event.preventDefault();
+        if (submittingReview) return;
+
         const name = els.reviewName.value.trim();
         const service = els.reviewService.value.trim();
         const comment = els.reviewComment.value.trim();
 
-        if (!name || !comment || !(selectedRating >= 1 && selectedRating <= 5)) {
+        if (!name || comment.length < 2 || !(selectedRating >= 1 && selectedRating <= 5)) {
           els.reviewStatus.textContent = t("reviews.error");
           els.reviewStatus.className = "form-status is-error";
           return;
         }
 
-        const saved = window.REVIEWS_STORE.add({
-          name: name,
-          service: service,
-          rating: selectedRating,
-          comment: comment,
-        });
-
-        if (!saved) {
-          els.reviewStatus.textContent = t("reviews.error");
-          els.reviewStatus.className = "form-status is-error";
-          return;
+        const submitBtn = els.reviewForm.querySelector('button[type="submit"]');
+        submittingReview = true;
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = t("reviews.publishing");
         }
+        els.reviewStatus.textContent = "";
+        els.reviewStatus.className = "form-status";
 
-        els.reviewForm.reset();
-        selectedRating = 0;
-        hoveredRating = 0;
-        updateStarPickerUI();
-        renderReviewsSummary();
+        try {
+          const result = await window.REVIEWS_STORE.add({
+            name: name,
+            service: service,
+            rating: selectedRating,
+            comment: comment,
+          });
 
-        els.reviewStatus.className = "form-status is-success";
-        els.reviewStatus.innerHTML = `${escapeHtml(t("reviews.saved"))} <a class="inline-review-link" href="reviews.html">${escapeHtml(t("reviews.seeAllLink"))} &rarr;</a>`;
+          if (!result || !result.ok) {
+            const msgKey = result && result.reason === "validation" ? "reviews.error" : "reviews.networkError";
+            els.reviewStatus.textContent = t(msgKey);
+            els.reviewStatus.className = "form-status is-error";
+            return;
+          }
+
+          els.reviewForm.reset();
+          selectedRating = 0;
+          hoveredRating = 0;
+          updateStarPickerUI();
+          renderReviewsSummary();
+
+          els.reviewStatus.className = "form-status is-success";
+          els.reviewStatus.innerHTML = `${escapeHtml(t("reviews.saved"))} <a class="inline-review-link" href="reviews.html">${escapeHtml(t("reviews.seeAllLink"))} &rarr;</a>`;
+        } finally {
+          submittingReview = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = t("reviews.submit");
+          }
+        }
       });
     }
   }
