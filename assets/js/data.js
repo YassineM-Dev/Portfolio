@@ -15,8 +15,8 @@ window.PORTFOLIO_DATA = {
       "fr": "Développeur Logiciel & Web"
     },
     "headline": {
-      "en": "Hi, I'm Yassine. I build practical software.",
-      "fr": "Je suis Yassine. Je conçois des logiciels utiles."
+      "en": "SOFTWARE ENGINEER",
+      "fr": "SOFTWARE ENGINEER"
     },
     "subheadline": {
       "en": "Software and web developer building Windows desktop tools, educational platforms, and clean web interfaces designed for real everyday use.",
