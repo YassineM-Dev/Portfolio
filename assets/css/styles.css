@@ -2633,13 +2633,6 @@ textarea {
   background: var(--surface-subtle);
 }
 
-.review-email-note {
-  margin: -8px 0 0;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--text-muted);
-}
-
 .hp-field {
   position: absolute;
   left: -9999px;
