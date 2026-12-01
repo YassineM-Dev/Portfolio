@@ -5,12 +5,22 @@
   const STORE = window.REVIEWS_STORE;
   if (!DATA || !STORE) return;
 
+  const IS_DIRECT_PAGE = document.body && document.body.dataset.directReview === "true";
+  const DIRECT_REVIEW_URL = "https://yassinem-dev.github.io/Portfolio/review/";
+
   const UI_STRINGS = {
     en: {
       "reviewsPage.pageTitle": "Client Reviews — Yassine",
+      "reviewsPage.directPageTitle": "Leave a Review — Yassine",
       "reviewsPage.back": "Back to Portfolio",
       "reviewsPage.kicker": "Client Feedback",
       "reviewsPage.title": "All Client Reviews",
+      "reviewsPage.directHeading": "Leave a Review",
+      "reviewsPage.directSubtitle":
+        "Share your experience working with Yassine. Published reviews are permanent and visible to everyone.",
+      "reviewsPage.directFormTitle": "Rate Your Experience",
+      "reviewsPage.copyLink": "Copy Review Link",
+      "reviewsPage.linkCopied": "Link Copied",
       "reviewsPage.leaveBtn": "Leave a Review",
       "reviewsPage.ratingLabel": "Rating (1 to 5 stars)",
       "reviewsPage.nameLabel": "Your Name",
@@ -35,9 +45,16 @@
     },
     fr: {
       "reviewsPage.pageTitle": "Avis clients — Yassine",
+      "reviewsPage.directPageTitle": "Laisser un avis — Yassine",
       "reviewsPage.back": "Retour au portfolio",
       "reviewsPage.kicker": "Retours clients",
       "reviewsPage.title": "Tous les avis clients",
+      "reviewsPage.directHeading": "Laisser un avis",
+      "reviewsPage.directSubtitle":
+        "Partagez votre expérience avec Yassine. Les avis publiés sont permanents et visibles par tous.",
+      "reviewsPage.directFormTitle": "Évaluez votre expérience",
+      "reviewsPage.copyLink": "Copier le lien d'avis",
+      "reviewsPage.linkCopied": "Lien copié",
       "reviewsPage.leaveBtn": "Laisser un avis",
       "reviewsPage.ratingLabel": "Note (1 à 5 étoiles)",
       "reviewsPage.nameLabel": "Votre nom",
@@ -82,6 +99,8 @@
     breakdown: document.getElementById("page-rating-breakdown"),
     filters: document.getElementById("rating-filters"),
     grid: document.getElementById("all-reviews-grid"),
+    copyLinkBtn: document.getElementById("copy-review-link"),
+    copyLinkLabel: document.getElementById("copy-review-link-label"),
     toggleComposer: document.getElementById("toggle-review-composer"),
     closeComposer: document.getElementById("close-review-composer"),
     composerForm: document.getElementById("page-review-form"),
@@ -149,6 +168,7 @@
   }
 
   function openComposer() {
+    if (!els.composerForm) return;
     if (closeTimer) {
       clearTimeout(closeTimer);
       closeTimer = 0;
@@ -156,7 +176,9 @@
     els.composerForm.hidden = false;
     els.status.textContent = "";
     els.status.className = "form-status";
-    els.composerTitle.textContent = t("reviewsPage.leaveBtn");
+    if (els.composerTitle) {
+      els.composerTitle.textContent = t(IS_DIRECT_PAGE ? "reviewsPage.directFormTitle" : "reviewsPage.leaveBtn");
+    }
     els.submitBtn.textContent = t("reviewsPage.submit");
     els.composerForm.reset();
     selectedRating = 0;
@@ -167,6 +189,7 @@
   }
 
   function closeComposer() {
+    if (!els.composerForm || IS_DIRECT_PAGE) return;
     if (closeTimer) {
       clearTimeout(closeTimer);
       closeTimer = 0;
@@ -181,7 +204,7 @@
   }
 
   function renderPage() {
-    document.title = t("reviewsPage.pageTitle");
+    document.title = t(IS_DIRECT_PAGE ? "reviewsPage.directPageTitle" : "reviewsPage.pageTitle");
     document.documentElement.lang = currentLang;
     els.brandName.textContent = DATA.profile.name;
     els.footerName.textContent = DATA.profile.name;
@@ -299,16 +322,41 @@
       renderPage();
     });
 
-    els.toggleComposer.addEventListener("click", () => {
-      if (!els.composerForm.hidden) {
-        closeComposer();
-      } else {
-        openComposer();
-      }
-    });
+    if (els.toggleComposer) {
+      els.toggleComposer.addEventListener("click", () => {
+        if (!els.composerForm.hidden) {
+          closeComposer();
+        } else {
+          openComposer();
+        }
+      });
+    }
 
-    els.closeComposer.addEventListener("click", closeComposer);
-    els.cancelBtn.addEventListener("click", closeComposer);
+    if (els.closeComposer) els.closeComposer.addEventListener("click", closeComposer);
+    if (els.cancelBtn) els.cancelBtn.addEventListener("click", closeComposer);
+
+    if (els.copyLinkBtn) {
+      els.copyLinkBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(DIRECT_REVIEW_URL);
+        } catch (e) {
+          const area = document.createElement("textarea");
+          area.value = DIRECT_REVIEW_URL;
+          area.style.position = "fixed";
+          area.style.opacity = "0";
+          document.body.appendChild(area);
+          area.select();
+          document.execCommand("copy");
+          document.body.removeChild(area);
+        }
+        if (els.copyLinkLabel) {
+          els.copyLinkLabel.textContent = t("reviewsPage.linkCopied");
+          setTimeout(() => {
+            els.copyLinkLabel.textContent = t("reviewsPage.copyLink");
+          }, 1800);
+        }
+      });
+    }
 
     els.grid.addEventListener("click", (event) => {
       const openBtn = event.target.closest("[data-open-composer]");
@@ -378,9 +426,11 @@
         renderPage();
         els.status.textContent = t("reviewsPage.saved");
         els.status.className = "form-status is-success";
-        closeTimer = setTimeout(() => {
-          closeComposer();
-        }, 1800);
+        if (!IS_DIRECT_PAGE) {
+          closeTimer = setTimeout(() => {
+            closeComposer();
+          }, 1800);
+        }
       } finally {
         submittingReview = false;
         els.submitBtn.disabled = false;
@@ -462,4 +512,11 @@
   renderPage();
   setupEvents();
   setupCursorGlow();
+
+  if (!IS_DIRECT_PAGE) {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("write") === "1" || window.location.hash === "#leave-review") {
+      openComposer();
+    }
+  }
 })();

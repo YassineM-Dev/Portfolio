@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261201" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261201b" />
   <script>
     (function () {
       try {
@@ -79,9 +79,18 @@
             </h1>
           </div>
 
-          <button type="button" class="btn btn-primary" id="toggle-review-composer" data-i18n="reviewsPage.leaveBtn">
-            Leave a Review
-          </button>
+          <div class="reviews-header-actions">
+            <button type="button" class="btn btn-secondary" id="copy-review-link">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span id="copy-review-link-label" data-i18n="reviewsPage.copyLink">Copy Review Link</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="toggle-review-composer" data-i18n="reviewsPage.leaveBtn">
+              Leave a Review
+            </button>
+          </div>
         </div>
 
         <div class="reviews-overview-banner" id="reviews-overview-banner">
@@ -175,8 +184,8 @@
     </div>
   </footer>
 
-  <script src="assets/js/data.js?v=20261201" defer></script>
-  <script src="assets/js/reviews-store.js?v=20261201" defer></script>
-  <script src="assets/js/reviews.js?v=20261201" defer></script>
+  <script src="assets/js/data.js?v=20261201b" defer></script>
+  <script src="assets/js/reviews-store.js?v=20261201b" defer></script>
+  <script src="assets/js/reviews.js?v=20261201b" defer></script>
 </body>
 </html>

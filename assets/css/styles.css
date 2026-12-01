@@ -2558,6 +2558,26 @@ textarea {
   font-size: clamp(28px, 4vw, 40px);
 }
 
+.direct-review-sub {
+  margin: 12px 0 0;
+  max-width: 58ch;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.reviews-header-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.direct-review-card {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
 .reviews-overview-banner {
   background: var(--surface);
   border: 1px solid var(--border);
