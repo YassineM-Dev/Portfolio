@@ -2578,6 +2578,67 @@ textarea {
   box-shadow: var(--shadow-md);
 }
 
+/* Single-Review-Per-Visitor Locked Confirmation State */
+.contact-form.is-review-locked > :not(.review-locked-state) {
+  display: none;
+}
+
+.review-locked-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 6px 0;
+}
+
+.review-locked-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.review-locked-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(22, 163, 74, 0.14);
+  color: var(--signal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.review-locked-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--text);
+}
+
+.review-locked-desc {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.review-locked-preview {
+  width: 100%;
+  padding: 15px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .reviews-overview-banner {
   background: var(--surface);
   border: 1px solid var(--border);

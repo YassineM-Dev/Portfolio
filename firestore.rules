@@ -7,15 +7,24 @@ rules_version = '2';
 // This security rules file assumes the following data structures:
 //
 // Collection: reviews
-// Document ID: Auto-generated Firestore ID (or client ID, 1–128 chars)
+// Document ID: Firebase Auth UID (`request.auth.uid`, e.g. Anonymous Auth) for
+//   newly submitted reviews so each visitor UID can publish strictly at most
+//   one review. Existing pre-auth reviews with auto-generated IDs remain
+//   publicly readable and immutable.
 // Access Model:
-//   - Explicitly public portfolio Client Reviews showcase (no Firebase Auth).
+//   - Explicitly public portfolio Client Reviews showcase for reads.
 //   - Contains NO PII (no emails, phone numbers, IP addresses, or private data).
-//   - Public `get` for single review reads; bounded `list` (`limit <= 100`) to
-//     support `orderBy("createdAt", "desc"), limit(100)` while preventing
-//     unbounded collection scrapes.
-//   - Public `create` with strict schema, type, length, format, and server
-//     timestamp validation.
+//   - Public `get` for single review reads (including checking whether the
+//     current visitor's `/reviews/{uid}` document already exists and reading
+//     legacy pre-auth reviews).
+//   - Bounded public `list` (`limit <= 100`) to support
+//     `orderBy("createdAt", "desc"), limit(100)` while preventing unbounded
+//     collection scrapes.
+//   - Authenticated `create` only (Firebase Anonymous Auth): enforces strictly
+//     1 review per `request.auth.uid` by requiring `reviewId == request.auth.uid`
+//     and `!exists(/databases/$(database)/documents/reviews/$(request.auth.uid))`,
+//     paired with strict schema, type, length, format, and `serverTimestamp()`
+//     validation.
 //   - Strictly immutable and non-deletable from client SDKs (`update` and
 //     `delete` are unconditionally denied; moderation is performed via Firebase
 //     Console or trusted server Admin SDK only).
@@ -38,6 +47,16 @@ service cloud.firestore {
     // Helper Functions
     // ===============================================================
 
+    // Check if the request comes from an authenticated Firebase Auth visitor (including Anonymous Auth)
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated visitor's UID matches the target document ID
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
     // Validate that the incoming document contains all required fields
     function hasRequiredFields(fields) {
       return request.resource.data.keys().hasAll(fields);
@@ -51,11 +70,6 @@ service cloud.firestore {
     // Validate exact set of keys (neither missing required keys nor extra unknown keys)
     function hasExactFields(fields) {
       return hasOnlyAllowedFields(fields) && hasRequiredFields(fields);
-    }
-
-    // Validate document ID length to prevent oversized keys
-    function isValidDocumentId(docId) {
-      return docId is string && docId.size() >= 1 && docId.size() <= 128;
     }
 
     // Validate a required single-line string with length bounds and at least one non-whitespace char
@@ -115,18 +129,22 @@ service cloud.firestore {
     // Collection Rules
     // ===============================================================
 
-    // Public Client Reviews collection
+    // Public Client Reviews collection (1 immutable review per authenticated visitor UID)
     match /reviews/{reviewId} {
-      // Public single-document read
+      // Public single-document read (all visitors can read any review, including pre-auth reviews)
       allow get: if true;
 
       // Bounded public list query (allows orderBy("createdAt", "desc"), limit(100))
       allow list: if isValidReviewsListQuery();
 
-      // Public create only with strict schema, type, size, format, and serverTimestamp() validation
-      allow create: if isValidDocumentId(reviewId) && isValidReview(request.resource.data);
+      // Strictly 1 review per Firebase Auth visitor UID:
+      // requires authentication, document ID == request.auth.uid, no existing review for this UID,
+      // and strict schema, type, size, format, and serverTimestamp() validation
+      allow create: if isOwner(reviewId) &&
+        !exists(/databases/$(database)/documents/reviews/$(request.auth.uid)) &&
+        isValidReview(request.resource.data);
 
-      // Strictly immutable & non-deletable from client SDKs
+      // Strictly immutable & non-deletable forever from client SDKs
       // (If client updates are ever enabled in the future, must pair ownership checks with isValidReview() and immutable field guards)
       allow update, delete: if false;
     }

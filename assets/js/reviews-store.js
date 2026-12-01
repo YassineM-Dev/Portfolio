@@ -1,7 +1,8 @@
 /**
  * Shared Client Reviews Store — Yassine Portfolio
- * Backed by Firebase Cloud Firestore (real-time global sync + immutable non-deletable rules).
- * Local storage is used strictly as a read-through cache for instant first paint.
+ * Backed by Firebase Cloud Firestore + invisible Firebase Anonymous Auth.
+ * Enforces strictly ONE permanent, non-deletable review per visitor
+ * (server-enforced at /reviews/{uid} + localStorage + cookie guard).
  */
 (function () {
   "use strict";
@@ -17,15 +18,69 @@
   };
 
   const CACHE_KEY = "yassine_portfolio_reviews_cloud_v3";
+  const SUBMITTED_KEY = "yassine_portfolio_my_review_v1";
+  const SUBMITTED_COOKIE = "yassine_review_done";
   const COLLECTION_NAME = "reviews";
   const QUERY_LIMIT = 100;
 
   let cachedItems = readCache();
+  let submittedReceipt = readSubmittedReceipt();
   let hasCloudSync = false;
   let dbInstance = null;
+  let authInstance = null;
   let firestoreMod = null;
+  let authMod = null;
+  let currentUid = null;
   let initError = null;
   const listeners = new Set();
+
+  function readCookieFlag() {
+    try {
+      return document.cookie
+        .split(";")
+        .some((c) => c.trim().startsWith(`${SUBMITTED_COOKIE}=1`));
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function writeCookieFlag() {
+    try {
+      const maxAge = 60 * 60 * 24 * 365 * 2;
+      document.cookie = `${SUBMITTED_COOKIE}=1; path=/; max-age=${maxAge}; SameSite=Lax`;
+    } catch (e) {}
+  }
+
+  function readSubmittedReceipt() {
+    try {
+      const raw = localStorage.getItem(SUBMITTED_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") return parsed;
+      }
+    } catch (e) {}
+    if (readCookieFlag()) {
+      return { submitted: true };
+    }
+    return null;
+  }
+
+  function writeSubmittedReceipt(reviewObj) {
+    const receipt = {
+      submitted: true,
+      id: reviewObj && reviewObj.id ? String(reviewObj.id) : "",
+      name: reviewObj && reviewObj.name ? String(reviewObj.name) : "",
+      service: reviewObj && reviewObj.service ? String(reviewObj.service) : "",
+      rating: reviewObj && reviewObj.rating ? Number(reviewObj.rating) : 0,
+      comment: reviewObj && reviewObj.comment ? String(reviewObj.comment) : "",
+      date: reviewObj && reviewObj.date ? String(reviewObj.date) : formatIsoDate(new Date()),
+    };
+    submittedReceipt = receipt;
+    try {
+      localStorage.setItem(SUBMITTED_KEY, JSON.stringify(receipt));
+    } catch (e) {}
+    writeCookieFlag();
+  }
 
   function readCache() {
     try {
@@ -91,18 +146,77 @@
     return Boolean(r && r.name && r.comment && r.comment.length >= 2 && r.rating >= 1 && r.rating <= 5);
   }
 
+  async function ensureAnonymousUid() {
+    if (!authInstance || !authMod) return null;
+    if (authInstance.currentUser && authInstance.currentUser.uid) {
+      currentUid = authInstance.currentUser.uid;
+      return currentUid;
+    }
+
+    const existing = await new Promise((resolve) => {
+      const unsub = authMod.onAuthStateChanged(
+        authInstance,
+        (user) => {
+          unsub();
+          resolve(user || null);
+        },
+        () => {
+          unsub();
+          resolve(null);
+        }
+      );
+    });
+
+    if (existing && existing.uid) {
+      currentUid = existing.uid;
+      return currentUid;
+    }
+
+    const cred = await authMod.signInAnonymously(authInstance);
+    currentUid = cred && cred.user ? cred.user.uid : null;
+    return currentUid;
+  }
+
+  async function checkOwnRemoteReview(uid) {
+    if (!uid || !dbInstance || !firestoreMod) return false;
+    try {
+      const snap = await firestoreMod.getDoc(firestoreMod.doc(dbInstance, COLLECTION_NAME, uid));
+      if (snap.exists()) {
+        const raw = snap.data({ serverTimestamps: "estimate" }) || {};
+        writeSubmittedReceipt({
+          id: snap.id,
+          name: raw.name,
+          service: raw.service,
+          rating: raw.rating,
+          comment: raw.comment,
+          date: raw.date,
+        });
+        notifyListeners();
+        return true;
+      }
+    } catch (err) {
+      console.error("Failed checking existing reviewer document:", err);
+    }
+    return false;
+  }
+
   async function initCloudFirestore() {
     try {
-      const [appMod, fsMod] = await Promise.all([
+      const [appMod, fsMod, aMod] = await Promise.all([
         import(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/firebase-app.js`),
         import(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/firebase-firestore.js`),
+        import(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/firebase-auth.js`),
       ]);
 
       const app =
         appMod.getApps().length > 0 ? appMod.getApps()[0] : appMod.initializeApp(FIREBASE_CONFIG);
       const db = fsMod.getFirestore(app);
+      const auth = aMod.getAuth(app);
+
       dbInstance = db;
+      authInstance = auth;
       firestoreMod = fsMod;
+      authMod = aMod;
 
       const reviewsQuery = fsMod.query(
         fsMod.collection(db, COLLECTION_NAME),
@@ -127,6 +241,9 @@
             });
             if (isValidReview(norm)) {
               fresh.push(norm);
+              if (currentUid && docSnap.id === currentUid) {
+                writeSubmittedReceipt(norm);
+              }
             }
           });
 
@@ -142,6 +259,17 @@
         }
       );
 
+      // Silently sign in anonymously & check if this visitor already reviewed
+      try {
+        const uid = await ensureAnonymousUid();
+        if (uid) {
+          await checkOwnRemoteReview(uid);
+        }
+      } catch (authErr) {
+        initError = authErr;
+        console.error("Anonymous auth init error:", authErr);
+      }
+
       return true;
     } catch (err) {
       initError = err;
@@ -151,6 +279,33 @@
   }
 
   const readyPromise = initCloudFirestore();
+
+  function hasSubmitted() {
+    if (submittedReceipt && submittedReceipt.submitted) return true;
+    if (readCookieFlag()) {
+      submittedReceipt = { submitted: true };
+      return true;
+    }
+    if (currentUid && cachedItems.some((item) => item.id === currentUid)) {
+      const mine = cachedItems.find((item) => item.id === currentUid);
+      if (mine) writeSubmittedReceipt(mine);
+      return true;
+    }
+    return false;
+  }
+
+  function getSubmittedReview() {
+    if (!hasSubmitted()) return null;
+    if (submittedReceipt && submittedReceipt.comment) return submittedReceipt;
+    if (currentUid) {
+      const mine = cachedItems.find((item) => item.id === currentUid);
+      if (mine) {
+        writeSubmittedReceipt(mine);
+        return submittedReceipt;
+      }
+    }
+    return submittedReceipt;
+  }
 
   function getAll() {
     const map = new Map();
@@ -179,6 +334,10 @@
   }
 
   async function add(entry) {
+    if (hasSubmitted()) {
+      return { ok: false, reason: "already-submitted" };
+    }
+
     const rating = Math.round(Number(entry && entry.rating));
     const name = String((entry && entry.name) || "").trim();
     const service = String((entry && entry.service) || "").trim();
@@ -196,26 +355,58 @@
     }
 
     const initialized = await readyPromise;
-    if (!initialized || !dbInstance || !firestoreMod) {
+    if (!initialized || !dbInstance || !firestoreMod || !authInstance || !authMod) {
       return { ok: false, reason: "network", error: initError };
     }
 
+    let uid = null;
+    try {
+      uid = await ensureAnonymousUid();
+    } catch (authErr) {
+      console.error("Failed anonymous sign-in before review publish:", authErr);
+      return { ok: false, reason: "network", error: authErr };
+    }
+
+    if (!uid) {
+      return { ok: false, reason: "network" };
+    }
+
+    // Authoritative check against Firestore before write
+    const alreadyOnServer = await checkOwnRemoteReview(uid);
+    if (alreadyOnServer) {
+      return { ok: false, reason: "already-submitted" };
+    }
+
+    const isoDate = formatIsoDate(new Date());
     const payload = {
       name: name,
       service: service,
       rating: rating,
       comment: comment,
-      date: formatIsoDate(new Date()),
+      date: isoDate,
       createdAt: firestoreMod.serverTimestamp(),
     };
 
     try {
-      const docRef = await firestoreMod.addDoc(
-        firestoreMod.collection(dbInstance, COLLECTION_NAME),
-        payload
-      );
-      return { ok: true, id: docRef.id };
+      const reviewRef = firestoreMod.doc(dbInstance, COLLECTION_NAME, uid);
+      await firestoreMod.setDoc(reviewRef, payload);
+      writeSubmittedReceipt({
+        id: uid,
+        name: name,
+        service: service,
+        rating: rating,
+        comment: comment,
+        date: isoDate,
+      });
+      notifyListeners();
+      return { ok: true, id: uid };
     } catch (err) {
+      if (err && err.code === "permission-denied") {
+        const existsNow = await checkOwnRemoteReview(uid);
+        if (existsNow) {
+          return { ok: false, reason: "already-submitted" };
+        }
+      }
       console.error("Failed to publish review to Firestore:", err);
       return { ok: false, reason: "network", error: err };
     }
@@ -261,10 +452,13 @@
 
   window.REVIEWS_STORE = {
     CACHE_KEY,
+    SUBMITTED_KEY,
     STORAGE_KEY: CACHE_KEY,
     STATE_KEY: CACHE_KEY,
     ready: readyPromise,
     isSynced: () => hasCloudSync,
+    hasSubmitted,
+    getSubmittedReview,
     getAll,
     add,
     subscribe,

@@ -58,6 +58,9 @@
       "reviews.error": "Please choose 1–5 stars, enter your name, and write at least 2 characters.",
       "reviews.networkError": "Could not publish right now. Please check your connection and try again.",
       "reviews.saved": "Review published permanently for everyone.",
+      "reviews.alreadyTitle": "Thank you for your review",
+      "reviews.alreadyBadge": "1 / 1 Submitted",
+      "reviews.alreadySubmitted": "You have already published your review. Each visitor can submit one review.",
       "reviews.seeAllLink": "View all reviews",
       "reviews.reviewSingular": "review",
       "reviews.reviewPlural": "reviews",
@@ -139,6 +142,9 @@
       "reviews.error": "Veuillez choisir 1 à 5 étoiles, saisir votre nom et écrire au moins 2 caractères.",
       "reviews.networkError": "Impossible de publier pour le moment. Vérifiez votre connexion et réessayez.",
       "reviews.saved": "Avis publié définitivement pour tout le monde.",
+      "reviews.alreadyTitle": "Merci pour votre avis",
+      "reviews.alreadyBadge": "1 / 1 Publié",
+      "reviews.alreadySubmitted": "Vous avez déjà publié votre avis. Chaque visiteur ne peut publier qu'un seul avis.",
       "reviews.seeAllLink": "Voir tous les avis",
       "reviews.reviewSingular": "avis",
       "reviews.reviewPlural": "avis",
@@ -839,6 +845,57 @@
     } else {
       els.latestReviewBox.innerHTML = `<p class="latest-review-empty">${escapeHtml(t("reviews.empty"))}</p>`;
     }
+
+    syncHomeReviewLockUI();
+  }
+
+  function syncHomeReviewLockUI() {
+    const STORE = window.REVIEWS_STORE;
+    if (!STORE || !els.reviewForm) return;
+    const locked = typeof STORE.hasSubmitted === "function" && STORE.hasSubmitted();
+    els.reviewForm.classList.toggle("is-review-locked", locked);
+
+    let lockBox = els.reviewForm.querySelector(".review-locked-state");
+    if (!locked) {
+      if (lockBox) lockBox.remove();
+      return;
+    }
+
+    if (!lockBox) {
+      lockBox = document.createElement("div");
+      lockBox.className = "review-locked-state";
+      els.reviewForm.appendChild(lockBox);
+    }
+
+    const mine = typeof STORE.getSubmittedReview === "function" ? STORE.getSubmittedReview() : null;
+    const minePreview =
+      mine && mine.comment
+        ? `
+          <div class="review-locked-preview">
+            <div class="latest-review-head">
+              <span class="mono latest-review-kicker">${escapeHtml(mine.name || "")}</span>
+              ${STORE.renderStars(mine.rating || 5, 13)}
+            </div>
+            <p class="latest-review-text">&ldquo;${escapeHtml(mine.comment)}&rdquo;</p>
+          </div>
+        `
+        : "";
+
+    lockBox.innerHTML = `
+      <div class="review-locked-head">
+        <span class="review-locked-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </span>
+        <span class="badge-outline mono">${escapeHtml(t("reviews.alreadyBadge"))}</span>
+      </div>
+      <h3 class="review-locked-title">${escapeHtml(t("reviews.alreadyTitle"))}</h3>
+      <p class="review-locked-desc">${escapeHtml(t("reviews.alreadySubmitted"))}</p>
+      ${minePreview}
+      <a href="reviews.html" class="btn btn-secondary">
+        <span>${escapeHtml(t("reviews.seeAllLink"))}</span>
+        ${arrowRightIcon()}
+      </a>
+    `;
   }
 
   function getCategories() {
@@ -1684,6 +1741,7 @@
       if (
         window.REVIEWS_STORE &&
         (event.key === window.REVIEWS_STORE.CACHE_KEY ||
+          event.key === window.REVIEWS_STORE.SUBMITTED_KEY ||
           event.key === window.REVIEWS_STORE.STATE_KEY)
       ) {
         renderReviewsSummary();
@@ -1821,6 +1879,10 @@
           });
 
           if (!result || !result.ok) {
+            if (result && result.reason === "already-submitted") {
+              syncHomeReviewLockUI();
+              return;
+            }
             const msgKey = result && result.reason === "validation" ? "reviews.error" : "reviews.networkError";
             els.reviewStatus.textContent = t(msgKey);
             els.reviewStatus.className = "form-status is-error";

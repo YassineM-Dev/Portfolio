@@ -35,6 +35,11 @@
       "reviewsPage.error": "Please select 1–5 stars, enter your name, and write at least 2 characters.",
       "reviewsPage.networkError": "Could not publish right now. Please check your connection and try again.",
       "reviewsPage.saved": "Review published permanently for everyone.",
+      "reviewsPage.alreadyTitle": "Thank you for your review",
+      "reviewsPage.alreadyBadge": "1 / 1 Submitted",
+      "reviewsPage.alreadySubmitted":
+        "You have already published your review. Each visitor can submit one review.",
+      "reviewsPage.submittedBtn": "Review Submitted",
       "reviewsPage.all": "All",
       "reviewsPage.reviewSingular": "review",
       "reviewsPage.reviewPlural": "reviews",
@@ -69,6 +74,11 @@
       "reviewsPage.error": "Veuillez choisir 1 à 5 étoiles, saisir votre nom et écrire au moins 2 caractères.",
       "reviewsPage.networkError": "Impossible de publier pour le moment. Vérifiez votre connexion et réessayez.",
       "reviewsPage.saved": "Avis publié définitivement pour tout le monde.",
+      "reviewsPage.alreadyTitle": "Merci pour votre avis",
+      "reviewsPage.alreadyBadge": "1 / 1 Publié",
+      "reviewsPage.alreadySubmitted":
+        "Vous avez déjà publié votre avis. Chaque visiteur ne peut publier qu'un seul avis.",
+      "reviewsPage.submittedBtn": "Avis publié",
       "reviewsPage.all": "Tous",
       "reviewsPage.reviewSingular": "avis",
       "reviewsPage.reviewPlural": "avis",
@@ -203,6 +213,55 @@
     updateStarPickerUI();
   }
 
+  function syncComposerLockUI() {
+    if (!els.composerForm) return;
+    const locked = typeof STORE.hasSubmitted === "function" && STORE.hasSubmitted();
+    els.composerForm.classList.toggle("is-review-locked", locked);
+
+    if (els.toggleComposer) {
+      els.toggleComposer.disabled = locked;
+      els.toggleComposer.textContent = t(locked ? "reviewsPage.submittedBtn" : "reviewsPage.leaveBtn");
+    }
+
+    let lockBox = els.composerForm.querySelector(".review-locked-state");
+    if (!locked) {
+      if (lockBox) lockBox.remove();
+      return;
+    }
+
+    if (!lockBox) {
+      lockBox = document.createElement("div");
+      lockBox.className = "review-locked-state";
+      els.composerForm.appendChild(lockBox);
+    }
+
+    const mine = typeof STORE.getSubmittedReview === "function" ? STORE.getSubmittedReview() : null;
+    const minePreview =
+      mine && mine.comment
+        ? `
+          <div class="review-locked-preview">
+            <div class="latest-review-head">
+              <span class="mono latest-review-kicker">${escapeHtml(mine.name || "")}</span>
+              ${STORE.renderStars(mine.rating || 5, 13)}
+            </div>
+            <p class="latest-review-text">&ldquo;${escapeHtml(mine.comment)}&rdquo;</p>
+          </div>
+        `
+        : "";
+
+    lockBox.innerHTML = `
+      <div class="review-locked-head">
+        <span class="review-locked-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </span>
+        <span class="badge-outline mono">${escapeHtml(t("reviewsPage.alreadyBadge"))}</span>
+      </div>
+      <h2 class="review-locked-title">${escapeHtml(t("reviewsPage.alreadyTitle"))}</h2>
+      <p class="review-locked-desc">${escapeHtml(t("reviewsPage.alreadySubmitted"))}</p>
+      ${minePreview}
+    `;
+  }
+
   function renderPage() {
     document.title = t(IS_DIRECT_PAGE ? "reviewsPage.directPageTitle" : "reviewsPage.pageTitle");
     document.documentElement.lang = currentLang;
@@ -221,6 +280,8 @@
     if (!submittingReview) {
       els.submitBtn.textContent = t("reviewsPage.submit");
     }
+
+    syncComposerLockUI();
 
     const reviews = STORE.getAll();
     const stats = STORE.getStats(reviews);
@@ -411,6 +472,10 @@
       try {
         const result = await STORE.add(payload);
         if (!result || !result.ok) {
+          if (result && result.reason === "already-submitted") {
+            renderPage();
+            return;
+          }
           const msgKey =
             result && result.reason === "validation" ? "reviewsPage.error" : "reviewsPage.networkError";
           els.status.textContent = t(msgKey);
@@ -424,13 +489,6 @@
         updateStarPickerUI();
         activeStar = "all";
         renderPage();
-        els.status.textContent = t("reviewsPage.saved");
-        els.status.className = "form-status is-success";
-        if (!IS_DIRECT_PAGE) {
-          closeTimer = setTimeout(() => {
-            closeComposer();
-          }, 1800);
-        }
       } finally {
         submittingReview = false;
         els.submitBtn.disabled = false;
@@ -460,7 +518,11 @@
     }
 
     window.addEventListener("storage", (event) => {
-      if (event.key === STORE.CACHE_KEY || event.key === STORE.STATE_KEY) {
+      if (
+        event.key === STORE.CACHE_KEY ||
+        event.key === STORE.SUBMITTED_KEY ||
+        event.key === STORE.STATE_KEY
+      ) {
         renderPage();
       }
     });

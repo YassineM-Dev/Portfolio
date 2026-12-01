@@ -4,5 +4,10 @@
     "indexes": "firestore.indexes.json",
     "database": "(default)",
     "location": "eur3"
+  },
+  "auth": {
+    "providers": {
+      "anonymous": true
+    }
   }
 }
