@@ -188,6 +188,7 @@
   let selectedRating = 0;
   let hoveredRating = 0;
   let lastFocusedElement = null;
+  const PAGE_LOADED_AT = Date.now();
 
   const els = {
     brandName: document.getElementById("brand-name"),
@@ -240,6 +241,7 @@
     reviewEmail: document.getElementById("review-email"),
     reviewService: document.getElementById("review-service"),
     reviewComment: document.getElementById("review-comment"),
+    reviewWebsite: document.getElementById("review-website"),
     reviewStatus: document.getElementById("review-status"),
     contactEmail: document.getElementById("contact-email"),
     copyEmailBtn: document.getElementById("copy-email-btn"),
@@ -296,6 +298,15 @@
       .replace(/'/g, "&#39;");
   }
 
+  function safeUrl(raw, allowMailto) {
+    const val = String(raw || "").trim();
+    if (!val) return "";
+    if (/^https?:\/\//i.test(val)) return val;
+    if (allowMailto && /^mailto:/i.test(val)) return val;
+    if (/^(\/|\.\.?\/|assets\/|#)/.test(val) && !/^\/\//.test(val)) return val;
+    return "";
+  }
+
   function padCount(n) {
     return String(n).padStart(2, "0");
   }
@@ -313,8 +324,9 @@
   }
 
   function renderProjectPreview(project) {
-    if (project.image) {
-      return `<img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.title)} preview" loading="lazy" />`;
+    const safeImg = safeUrl(project.image);
+    if (safeImg) {
+      return `<img src="${escapeHtml(safeImg)}" alt="${escapeHtml(project.title)} preview" loading="lazy" />`;
     }
 
     if (project.visualType === "algostudio") {
@@ -705,10 +717,12 @@
       if (els.editorDirectLinks && Array.isArray(ed.links)) {
         els.editorDirectLinks.innerHTML = ed.links
           .map((link) => {
-            const isMail = String(link.url || "").startsWith("mailto:");
+            const href = safeUrl(link.url, true);
+            if (!href) return "";
+            const isMail = /^mailto:/i.test(href);
             const attrs = isMail ? "" : ' target="_blank" rel="noopener noreferrer"';
             return `
-              <a class="editor-direct-link" href="${escapeHtml(link.url)}"${attrs}>
+              <a class="editor-direct-link" href="${escapeHtml(href)}"${attrs}>
                 <span class="editor-direct-main">
                   <span class="editor-direct-label">${escapeHtml(localized(link.label))}</span>
                   <span class="editor-direct-handle mono">${escapeHtml(link.handle)}</span>
@@ -763,9 +777,11 @@
     // Owner Of
     if (els.ownerOfList && Array.isArray(DATA.ownerOf)) {
       els.ownerOfList.innerHTML = DATA.ownerOf
-        .map(
-          (item) => `
-          <a class="owner-card" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
+        .map((item) => {
+          const href = safeUrl(item.url);
+          if (!href) return "";
+          return `
+          <a class="owner-card" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">
             <div class="owner-card-main">
               <div class="owner-card-top">
                 <span class="owner-card-name">${escapeHtml(item.name)}</span>
@@ -775,22 +791,24 @@
             </div>
             <span class="owner-card-arrow" aria-hidden="true">${arrowUpRightIcon()}</span>
           </a>
-        `
-        )
+        `;
+        })
         .join("");
     }
 
     // Social links
     els.socialLinks.innerHTML = p.links
-      .map(
-        (link) => `
-        <a class="social-link social-pill" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">
+      .map((link) => {
+        const href = safeUrl(link.url);
+        if (!href) return "";
+        return `
+        <a class="social-link social-pill" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">
           <span>${escapeHtml(link.label)}</span>
           ${link.handle ? `<span class="social-handle mono">${escapeHtml(link.handle)}</span>` : ""}
           ${arrowUpRightIcon()}
         </a>
-      `
-      )
+      `;
+      })
       .join("");
   }
 
@@ -945,23 +963,27 @@
 
   function buildProjectCardHtml(project, realIndex, isClone) {
     const extLinks = [];
-    if (project.repoUrl) {
+    const safeRepo = safeUrl(project.repoUrl);
+    const safeDownload = safeUrl(project.downloadUrl);
+    const safeLive = safeUrl(project.liveUrl);
+
+    if (safeRepo) {
       extLinks.push(
-        `<a class="ext-link" href="${escapeHtml(project.repoUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("projects.code"))} ${arrowUpRightIcon()}</a>`
+        `<a class="ext-link" href="${escapeHtml(safeRepo)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("projects.code"))} ${arrowUpRightIcon()}</a>`
       );
     }
 
     let primaryCta = "";
-    if (project.downloadUrl) {
+    if (safeDownload) {
       primaryCta = `
-        <a class="btn btn-primary card-cta-btn" href="${escapeHtml(project.downloadUrl)}" download rel="noopener noreferrer">
+        <a class="btn btn-primary card-cta-btn" href="${escapeHtml(safeDownload)}" download rel="noopener noreferrer">
           ${downloadIcon()}
           <span>${escapeHtml(t("projects.downloadInstaller"))}</span>
         </a>
       `;
-    } else if (project.liveUrl) {
+    } else if (safeLive) {
       primaryCta = `
-        <a class="btn btn-secondary card-cta-btn" href="${escapeHtml(project.liveUrl)}" target="_blank" rel="noopener noreferrer">
+        <a class="btn btn-secondary card-cta-btn" href="${escapeHtml(safeLive)}" target="_blank" rel="noopener noreferrer">
           <span>${escapeHtml(t("projects.visitLive"))}</span>
           ${arrowUpRightIcon()}
         </a>
@@ -1403,25 +1425,26 @@
     const actions = [];
     if (Array.isArray(project.downloads) && project.downloads.length > 0) {
       project.downloads.forEach((dl, idx) => {
-        if (!dl || !dl.url) return;
+        const href = dl ? safeUrl(dl.url) : "";
+        if (!href) return;
         const cls = idx === 0 ? "btn btn-primary" : "btn btn-secondary";
         actions.push(
-          `<a class="${cls}" href="${escapeHtml(dl.url)}" rel="noopener noreferrer">${downloadIcon()} <span>${escapeHtml(dl.label || t("modal.download"))}</span></a>`
+          `<a class="${cls}" href="${escapeHtml(href)}" rel="noopener noreferrer">${downloadIcon()} <span>${escapeHtml(dl.label || t("modal.download"))}</span></a>`
         );
       });
-    } else if (project.downloadUrl) {
+    } else if (safeUrl(project.downloadUrl)) {
       actions.push(
-        `<a class="btn btn-primary" href="${escapeHtml(project.downloadUrl)}" rel="noopener noreferrer">${downloadIcon()} <span>${escapeHtml(t("modal.download"))}</span></a>`
+        `<a class="btn btn-primary" href="${escapeHtml(safeUrl(project.downloadUrl))}" rel="noopener noreferrer">${downloadIcon()} <span>${escapeHtml(t("modal.download"))}</span></a>`
       );
     }
-    if (project.liveUrl) {
+    if (safeUrl(project.liveUrl)) {
       actions.push(
-        `<a class="btn ${actions.length ? "btn-secondary" : "btn-primary"}" href="${escapeHtml(project.liveUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("modal.openLive"))} ${arrowUpRightIcon()}</a>`
+        `<a class="btn ${actions.length ? "btn-secondary" : "btn-primary"}" href="${escapeHtml(safeUrl(project.liveUrl))}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("modal.openLive"))} ${arrowUpRightIcon()}</a>`
       );
     }
-    if (project.repoUrl) {
+    if (safeUrl(project.repoUrl)) {
       actions.push(
-        `<a class="btn btn-secondary" href="${escapeHtml(project.repoUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("modal.viewCode"))} ${arrowUpRightIcon()}</a>`
+        `<a class="btn btn-secondary" href="${escapeHtml(safeUrl(project.repoUrl))}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("modal.viewCode"))} ${arrowUpRightIcon()}</a>`
       );
     }
     const fallbackNote = project.privateNote ? localized(project.privateNote) : t("modal.noLinks");
@@ -1860,6 +1883,11 @@
       els.reviewForm.addEventListener("submit", async (event) => {
         event.preventDefault();
         if (submittingReview) return;
+
+        // Anti-bot honeypot & instant-submit guard
+        if ((els.reviewWebsite && els.reviewWebsite.value.trim() !== "") || Date.now() - PAGE_LOADED_AT < 1200) {
+          return;
+        }
 
         const name = els.reviewName.value.trim();
         const email = els.reviewEmail ? els.reviewEmail.value.trim() : "";

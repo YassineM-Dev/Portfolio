@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://script.google.com https://script.googleusercontent.com https://formsubmit.co; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Client Reviews — Yassine</title>
   <meta name="description" content="Client reviews and ratings (1 to 5 stars) for Yassine's software development, web design, and creative work." />
   <link rel="icon" href="favicon.ico" sizes="any" />
@@ -10,19 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261201g" />
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem("yassine_theme");
-        if (saved === "dark" || saved === "light") {
-          document.documentElement.setAttribute("data-theme", saved);
-        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
-          document.documentElement.setAttribute("data-theme", "dark");
-        }
-      } catch (e) {}
-    })();
-  </script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261201h" />
+  <script src="assets/js/theme-init.js?v=20261201h"></script>
 </head>
 <body>
   <div class="custom-bg" aria-hidden="true">
@@ -164,6 +155,8 @@
             <textarea id="page-review-comment" name="comment" rows="3" minlength="2" maxlength="1000" required placeholder="Share your experience..."></textarea>
           </div>
 
+          <input type="text" class="hp-field" id="page-review-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
           <div class="form-footer">
             <button type="submit" class="btn btn-primary" id="page-review-submit" data-i18n="reviewsPage.submit">Submit Review</button>
             <button type="button" class="btn btn-secondary" id="page-review-cancel" data-i18n="reviewsPage.cancel">Cancel</button>
@@ -192,7 +185,7 @@
   </footer>
 
   <script src="assets/js/data.js?v=20261201f" defer></script>
-  <script src="assets/js/reviews-store.js?v=20261201g" defer></script>
-  <script src="assets/js/reviews.js?v=20261201g" defer></script>
+  <script src="assets/js/reviews-store.js?v=20261201h" defer></script>
+  <script src="assets/js/reviews.js?v=20261201h" defer></script>
 </body>
 </html>

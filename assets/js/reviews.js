@@ -109,6 +109,7 @@
   let hoveredRating = 0;
   let submittingReview = false;
   let closeTimer = 0;
+  const PAGE_LOADED_AT = Date.now();
 
   const els = {
     brandName: document.getElementById("brand-name"),
@@ -135,6 +136,7 @@
     inputEmail: document.getElementById("page-review-email"),
     inputService: document.getElementById("page-review-service"),
     inputComment: document.getElementById("page-review-comment"),
+    inputWebsite: document.getElementById("page-review-website"),
     submitBtn: document.getElementById("page-review-submit"),
     cancelBtn: document.getElementById("page-review-cancel"),
     status: document.getElementById("page-review-status"),
@@ -465,6 +467,11 @@
     els.composerForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (submittingReview) return;
+
+      // Anti-bot honeypot & instant-submit guard
+      if ((els.inputWebsite && els.inputWebsite.value.trim() !== "") || Date.now() - PAGE_LOADED_AT < 1200) {
+        return;
+      }
 
       const payload = {
         name: els.inputName.value.trim(),

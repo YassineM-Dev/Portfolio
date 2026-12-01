@@ -48,8 +48,13 @@ rules_version = '2';
 //     Auth): enforces strictly 1 review per normalized email address across
 //     devices and browsers by requiring a valid 64-char lowercase SHA-256 hex
 //     document ID, `!exists(/databases/$(database)/documents/reviewEmailLocks/$(emailHash))`,
-//     and strict schema, ownership (`uid == request.auth.uid`), and
-//     `serverTimestamp()` (`createdAt == request.time`) validation.
+//     atomic single-lock coupling per UID (`!exists(/databases/$(database)/documents/reviews/$(request.auth.uid))`
+//     and `existsAfter(/databases/$(database)/documents/reviews/$(request.auth.uid))`
+//     so a lock can ONLY be created in the exact `writeBatch` that creates the
+//     visitor's single `/reviews/{uid}` document, preventing standalone or
+//     post-submission lock-squatting DoS), and strict schema, ownership
+//     (`uid == request.auth.uid`), and `serverTimestamp()` (`createdAt == request.time`)
+//     validation.
 //   - Strictly immutable and non-deletable from client SDKs (`update` and
 //     `delete` are unconditionally denied; cleanup/moderation is performed via
 //     Firebase Console or trusted server Admin SDK only).
@@ -196,10 +201,14 @@ service cloud.firestore {
 
       // Write-once create only: requires Firebase Auth (including Anonymous Auth),
       // exact lowercase 64-char SHA-256 hex digest ID, no existing lock for this email hash,
+      // atomic coupling to the exact writeBatch creating this UID's single /reviews/{uid} doc
+      // (prevents standalone or post-submission lock-squatting / storage-exhaustion DoS),
       // and strict schema, UID ownership, and serverTimestamp() validation
       allow create: if isAuthenticated() &&
         isValidSha256Hex(emailHash) &&
         !exists(/databases/$(database)/documents/reviewEmailLocks/$(emailHash)) &&
+        !exists(/databases/$(database)/documents/reviews/$(request.auth.uid)) &&
+        existsAfter(/databases/$(database)/documents/reviews/$(request.auth.uid)) &&
         isValidEmailLock(request.resource.data);
 
       // Strictly immutable & non-deletable forever from client SDKs

@@ -40,6 +40,7 @@
   let authMod = null;
   let currentUid = null;
   let initError = null;
+  let lastSubmitAttemptAt = 0;
   const listeners = new Set();
 
   function readCookieFlag() {
@@ -55,7 +56,8 @@
   function writeCookieFlag() {
     try {
       const maxAge = 60 * 60 * 24 * 365 * 2;
-      document.cookie = `${SUBMITTED_COOKIE}=1; path=/; max-age=${maxAge}; SameSite=Lax`;
+      const securePart = window.location && window.location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = `${SUBMITTED_COOKIE}=1; path=/; max-age=${maxAge}; SameSite=Lax${securePart}`;
     } catch (e) {}
   }
 
@@ -505,6 +507,12 @@
     if (hasSubmitted()) {
       return { ok: false, reason: "already-submitted" };
     }
+
+    const nowMs = Date.now();
+    if (nowMs - lastSubmitAttemptAt < 2500) {
+      return { ok: false, reason: "network" };
+    }
+    lastSubmitAttemptAt = nowMs;
 
     const rating = Math.round(Number(entry && entry.rating));
     const name = String((entry && entry.name) || "").trim();
