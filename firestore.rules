@@ -36,6 +36,27 @@ rules_version = '2';
 //   - date: string (required, exact 10 chars YYYY-MM-DD) - Display date string (format-validated)
 //   - createdAt: timestamp (required, must equal request.time / serverTimestamp(), immutable) - Authoritative creation time
 //
+// Collection: reviewEmailLocks
+// Document ID: Lowercase 64-character SHA-256 hex digest (`^[a-f0-9]{64}$`) of
+//   the normalized reviewer email address (hashed client-side so raw email
+//   addresses are never stored in Firestore).
+// Access Model:
+//   - Strictly private (`get` and `list` are unconditionally denied for all
+//     clients, authenticated or not) so email hashes can never be read, probed,
+//     or enumerated.
+//   - Authenticated write-once `create` only (Firebase Auth, including Anonymous
+//     Auth): enforces strictly 1 review per normalized email address across
+//     devices and browsers by requiring a valid 64-char lowercase SHA-256 hex
+//     document ID, `!exists(/databases/$(database)/documents/reviewEmailLocks/$(emailHash))`,
+//     and strict schema, ownership (`uid == request.auth.uid`), and
+//     `serverTimestamp()` (`createdAt == request.time`) validation.
+//   - Strictly immutable and non-deletable from client SDKs (`update` and
+//     `delete` are unconditionally denied; cleanup/moderation is performed via
+//     Firebase Console or trusted server Admin SDK only).
+// Fields:
+//   - uid: string (required, 1–128 chars, must equal request.auth.uid, immutable) - Submitting Firebase Auth UID
+//   - createdAt: timestamp (required, must equal request.time / serverTimestamp(), immutable) - Authoritative lock creation time
+//
 // All other collections and subcollections are explicitly denied by default.
 //
 // ===============================================================
@@ -110,6 +131,13 @@ service cloud.firestore {
         request.query.limit <= 100;
     }
 
+    // Validate an exact lowercase 64-character SHA-256 hex digest
+    function isValidSha256Hex(val) {
+      return val is string &&
+        val.size() == 64 &&
+        val.matches('^[a-f0-9]{64}$');
+    }
+
     // ===============================================================
     // Domain Validators
     // ===============================================================
@@ -123,6 +151,18 @@ service cloud.firestore {
         isValidMultiLineText(data.comment, 2, 1000) &&
         isValidIsoDateOnly(data.date) &&
         data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    // Strictly validate a private write-once review email lock payload
+    function isValidEmailLock(data) {
+      return isAuthenticated() &&
+        hasExactFields(['uid', 'createdAt']) &&
+        data.uid is string &&
+        data.uid.size() > 0 &&
+        data.uid.size() <= 128 &&
+        data.uid == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.createdAt == request.time;
     }
 
     // ===============================================================
@@ -146,6 +186,24 @@ service cloud.firestore {
 
       // Strictly immutable & non-deletable forever from client SDKs
       // (If client updates are ever enabled in the future, must pair ownership checks with isValidReview() and immutable field guards)
+      allow update, delete: if false;
+    }
+
+    // Private write-once email lock collection (1 review per normalized SHA-256 email hash)
+    match /reviewEmailLocks/{emailHash} {
+      // Strictly private: nobody can read, probe, or list email hashes
+      allow get, list: if false;
+
+      // Write-once create only: requires Firebase Auth (including Anonymous Auth),
+      // exact lowercase 64-char SHA-256 hex digest ID, no existing lock for this email hash,
+      // and strict schema, UID ownership, and serverTimestamp() validation
+      allow create: if isAuthenticated() &&
+        isValidSha256Hex(emailHash) &&
+        !exists(/databases/$(database)/documents/reviewEmailLocks/$(emailHash)) &&
+        isValidEmailLock(request.resource.data);
+
+      // Strictly immutable & non-deletable forever from client SDKs
+      // (If client updates are ever enabled in the future, must pair ownership checks with isValidEmailLock() and immutable field guards)
       allow update, delete: if false;
     }
 

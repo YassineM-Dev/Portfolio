@@ -1,8 +1,10 @@
 /**
  * Shared Client Reviews Store — Yassine Portfolio
  * Backed by Firebase Cloud Firestore + invisible Firebase Anonymous Auth.
- * Enforces strictly ONE permanent, non-deletable review per visitor
- * (server-enforced at /reviews/{uid} + localStorage + cookie guard).
+ * Enforces strictly ONE permanent review per visitor UID AND per email address
+ * (server-enforced via /reviews/{uid} + write-only /reviewEmailLocks/{sha256},
+ * with zero email PII stored publicly), plus rating-aware automatic thank-you
+ * and owner alert emails.
  */
 (function () {
   "use strict";
@@ -17,10 +19,16 @@
     appId: "1:1064891554308:web:4af12deb04fee268953351",
   };
 
+  // Paste your deployed Google Apps Script Web App URL here
+  // (from email-mailer/Code.gs deployed under yassinemami41@gmail.com)
+  // to send automatic rating-aware thank-you letters FROM yassinemami41@gmail.com.
+  const REVIEW_EMAIL_WEBHOOK_URL = "";
+
   const CACHE_KEY = "yassine_portfolio_reviews_cloud_v3";
   const SUBMITTED_KEY = "yassine_portfolio_my_review_v1";
   const SUBMITTED_COOKIE = "yassine_review_done";
   const COLLECTION_NAME = "reviews";
+  const EMAIL_LOCKS_COLLECTION = "reviewEmailLocks";
   const QUERY_LIMIT = 100;
 
   let cachedItems = readCache();
@@ -115,6 +123,95 @@
     return `${yyyy}-${mm}-${dd}`;
   }
 
+  function isValidEmail(val) {
+    return typeof val === "string" && val.length >= 5 && val.length <= 160 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val);
+  }
+
+  function sha256FallbackHex(ascii) {
+    function rightRotate(value, amount) {
+      return (value >>> amount) | (value << (32 - amount));
+    }
+    const maxWord = Math.pow(2, 32);
+    const words = [];
+    const bytes = new TextEncoder().encode(ascii);
+    const bitLen = bytes.length * 8;
+    const hash = [
+      0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+      0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+    ];
+    const k = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+    ];
+
+    for (let i = 0; i < bytes.length; i++) {
+      words[i >> 2] = (words[i >> 2] || 0) | (bytes[i] << ((3 - (i & 3)) * 8));
+    }
+    words[bytes.length >> 2] = (words[bytes.length >> 2] || 0) | (0x80 << ((3 - (bytes.length & 3)) * 8));
+    const paddedLen = (((bytes.length + 9) + 63) >> 6) * 16;
+    while (words.length < paddedLen - 2) words.push(0);
+    words.push(Math.floor(bitLen / maxWord));
+    words.push(bitLen >>> 0);
+
+    const w = new Array(64);
+    for (let j = 0; j < words.length; j += 16) {
+      let [a, b, c, d, e, f, g, h] = hash;
+      for (let i = 0; i < 64; i++) {
+        if (i < 16) {
+          w[i] = words[j + i] | 0;
+        } else {
+          const s0 = rightRotate(w[i - 15], 7) ^ rightRotate(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+          const s1 = rightRotate(w[i - 2], 17) ^ rightRotate(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+        }
+        const S1 = rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const temp1 = (h + S1 + ch + k[i] + w[i]) | 0;
+        const S0 = rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const temp2 = (S0 + maj) | 0;
+
+        h = g;
+        g = f;
+        f = e;
+        e = (d + temp1) | 0;
+        d = c;
+        c = b;
+        b = a;
+        a = (temp1 + temp2) | 0;
+      }
+      hash[0] = (hash[0] + a) | 0;
+      hash[1] = (hash[1] + b) | 0;
+      hash[2] = (hash[2] + c) | 0;
+      hash[3] = (hash[3] + d) | 0;
+      hash[4] = (hash[4] + e) | 0;
+      hash[5] = (hash[5] + f) | 0;
+      hash[6] = (hash[6] + g) | 0;
+      hash[7] = (hash[7] + h) | 0;
+    }
+
+    return hash.map((v) => (v >>> 0).toString(16).padStart(8, "0")).join("");
+  }
+
+  async function sha256Hex(str) {
+    try {
+      if (window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === "function") {
+        const encoded = new TextEncoder().encode(str);
+        const digest = await window.crypto.subtle.digest("SHA-256", encoded);
+        return Array.from(new Uint8Array(digest))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+      }
+    } catch (e) {}
+    return sha256FallbackHex(str);
+  }
+
   function getNotificationEmail() {
     const email =
       window.PORTFOLIO_DATA &&
@@ -122,11 +219,11 @@
       typeof window.PORTFOLIO_DATA.profile.email === "string"
         ? window.PORTFOLIO_DATA.profile.email.trim()
         : "";
-    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return email;
+    if (isValidEmail(email)) return email;
     return "yassinemami41@gmail.com";
   }
 
-  function notifyOwnerByEmail(review) {
+  function notifyReviewMailer(review, reviewerEmail, lang) {
     try {
       if (typeof fetch !== "function" || !review) return;
       const proto = window.location && window.location.protocol;
@@ -134,6 +231,26 @@
       if (proto !== "https:" && proto !== "http:") return;
       if (!host || host === "localhost" || host === "127.0.0.1") return;
 
+      const webhookUrl = REVIEW_EMAIL_WEBHOOK_URL.trim();
+      if (webhookUrl) {
+        // Primary path: Google Apps Script Web App sends tailored thank-you / improvement
+        // auto-reply directly FROM yassinemami41@gmail.com + owner alert.
+        fetch(webhookUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8",
+          },
+          body: JSON.stringify({
+            docId: review.id || "",
+            email: reviewerEmail || "",
+            lang: lang === "fr" ? "fr" : "en",
+            pageUrl: window.location.href,
+          }),
+        }).catch(() => {});
+        return;
+      }
+
+      // Fallback path before Apps Script URL is connected: owner alert via FormSubmit
       const recipient = getNotificationEmail();
       if (!recipient) return;
 
@@ -145,6 +262,7 @@
       formData.append("_template", "table");
       formData.append("_captcha", "false");
       formData.append("Reviewer", review.name);
+      formData.append("Reviewer_Email", reviewerEmail || "Not provided");
       formData.append("Rating", stars);
       formData.append("Service", review.service || "Not specified");
       formData.append("Review", review.comment);
@@ -162,9 +280,7 @@
           Accept: "application/json",
         },
         body: formData,
-      }).catch(() => {
-        // Non-blocking: Firestore review is already saved permanently
-      });
+      }).catch(() => {});
     } catch (e) {}
   }
 
@@ -312,7 +428,6 @@
         }
       );
 
-      // Silently sign in anonymously & check if this visitor already reviewed
       try {
         const uid = await ensureAnonymousUid();
         if (uid) {
@@ -393,12 +508,15 @@
 
     const rating = Math.round(Number(entry && entry.rating));
     const name = String((entry && entry.name) || "").trim();
+    const email = String((entry && entry.email) || "").trim().toLowerCase();
     const service = String((entry && entry.service) || "").trim();
     const comment = String((entry && entry.comment) || "").trim();
+    const lang = entry && entry.lang === "fr" ? "fr" : "en";
 
     if (
       !name ||
       name.length > 80 ||
+      !isValidEmail(email) ||
       service.length > 80 ||
       comment.length < 2 ||
       comment.length > 1000 ||
@@ -424,25 +542,38 @@
       return { ok: false, reason: "network" };
     }
 
-    // Authoritative check against Firestore before write
     const alreadyOnServer = await checkOwnRemoteReview(uid);
     if (alreadyOnServer) {
       return { ok: false, reason: "already-submitted" };
     }
 
+    const emailHash = await sha256Hex(email);
     const isoDate = formatIsoDate(new Date());
+    const nowTimestamp = firestoreMod.serverTimestamp();
+
     const payload = {
       name: name,
       service: service,
       rating: rating,
       comment: comment,
       date: isoDate,
-      createdAt: firestoreMod.serverTimestamp(),
+      createdAt: nowTimestamp,
+    };
+
+    const emailLockPayload = {
+      uid: uid,
+      createdAt: nowTimestamp,
     };
 
     try {
+      const batch = firestoreMod.writeBatch(dbInstance);
       const reviewRef = firestoreMod.doc(dbInstance, COLLECTION_NAME, uid);
-      await firestoreMod.setDoc(reviewRef, payload);
+      const emailLockRef = firestoreMod.doc(dbInstance, EMAIL_LOCKS_COLLECTION, emailHash);
+
+      batch.set(reviewRef, payload);
+      batch.set(emailLockRef, emailLockPayload);
+      await batch.commit();
+
       const publishedReview = {
         id: uid,
         name: name,
@@ -452,7 +583,7 @@
         date: isoDate,
       };
       writeSubmittedReceipt(publishedReview);
-      notifyOwnerByEmail(publishedReview);
+      notifyReviewMailer(publishedReview, email, lang);
       notifyListeners();
       return { ok: true, id: uid };
     } catch (err) {
@@ -461,6 +592,7 @@
         if (existsNow) {
           return { ok: false, reason: "already-submitted" };
         }
+        return { ok: false, reason: "email-already-used" };
       }
       console.error("Failed to publish review to Firestore:", err);
       return { ok: false, reason: "network", error: err };

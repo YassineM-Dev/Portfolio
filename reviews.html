@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261201c" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261201g" />
   <script>
     (function () {
       try {
@@ -147,9 +147,16 @@
             </div>
 
             <div class="form-field">
-              <label for="page-review-service" data-i18n="reviewsPage.serviceLabel">Service (optional)</label>
-              <input type="text" id="page-review-service" name="service" maxlength="80" placeholder="Web Dev, Video Editing, Store..." />
+              <label for="page-review-email" data-i18n="reviewsPage.emailLabel">Your Email</label>
+              <input type="email" id="page-review-email" name="email" maxlength="160" required autocomplete="email" placeholder="you@example.com" />
             </div>
+          </div>
+
+          <p class="review-email-note" data-i18n="reviewsPage.emailNote">Private — never displayed publicly. Used for your thank-you email and one-review limit.</p>
+
+          <div class="form-field">
+            <label for="page-review-service" data-i18n="reviewsPage.serviceLabel">Service (optional)</label>
+            <input type="text" id="page-review-service" name="service" maxlength="80" placeholder="Web Dev, Video Editing, Store..." />
           </div>
 
           <div class="form-field">
@@ -185,7 +192,7 @@
   </footer>
 
   <script src="assets/js/data.js?v=20261201f" defer></script>
-  <script src="assets/js/reviews-store.js?v=20261201e" defer></script>
-  <script src="assets/js/reviews.js?v=20261201c" defer></script>
+  <script src="assets/js/reviews-store.js?v=20261201g" defer></script>
+  <script src="assets/js/reviews.js?v=20261201g" defer></script>
 </body>
 </html>

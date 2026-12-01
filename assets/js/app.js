@@ -48,19 +48,23 @@
       "reviews.formTitle": "Leave a Review",
       "reviews.ratingLabel": "Rating (1 to 5 stars)",
       "reviews.nameLabel": "Your Name",
+      "reviews.emailLabel": "Your Email",
+      "reviews.emailNote": "Private — never displayed publicly. Used for your thank-you email and one-review limit.",
       "reviews.serviceLabel": "Service (optional)",
       "reviews.commentLabel": "Your Review",
       "reviews.namePlaceholder": "Your name",
+      "reviews.emailPlaceholder": "you@example.com",
       "reviews.servicePlaceholder": "Web Dev, Video Editing, Store...",
       "reviews.commentPlaceholder": "Share your experience...",
       "reviews.submit": "Submit Review",
       "reviews.publishing": "Publishing...",
-      "reviews.error": "Please choose 1–5 stars, enter your name, and write at least 2 characters.",
+      "reviews.error": "Please choose 1–5 stars, enter your name, a valid email, and write at least 2 characters.",
+      "reviews.emailUsed": "This email has already been used to submit a review. Each person can submit one review.",
       "reviews.networkError": "Could not publish right now. Please check your connection and try again.",
       "reviews.saved": "Review published permanently for everyone.",
       "reviews.alreadyTitle": "Thank you for your review",
       "reviews.alreadyBadge": "1 / 1 Submitted",
-      "reviews.alreadySubmitted": "You have already published your review. Each visitor can submit one review.",
+      "reviews.alreadySubmitted": "You have already published your review. Each visitor and email can submit one review.",
       "reviews.seeAllLink": "View all reviews",
       "reviews.reviewSingular": "review",
       "reviews.reviewPlural": "reviews",
@@ -132,19 +136,23 @@
       "reviews.formTitle": "Laisser un avis",
       "reviews.ratingLabel": "Note (1 à 5 étoiles)",
       "reviews.nameLabel": "Votre nom",
+      "reviews.emailLabel": "Votre e-mail",
+      "reviews.emailNote": "Privé — jamais affiché publiquement. Utilisé pour votre e-mail de remerciement et la limite d'un avis.",
       "reviews.serviceLabel": "Service (optionnel)",
       "reviews.commentLabel": "Votre avis",
       "reviews.namePlaceholder": "Votre nom",
+      "reviews.emailPlaceholder": "vous@exemple.com",
       "reviews.servicePlaceholder": "Dev web, montage vidéo, boutique...",
       "reviews.commentPlaceholder": "Partagez votre expérience...",
       "reviews.submit": "Publier l'avis",
       "reviews.publishing": "Publication...",
-      "reviews.error": "Veuillez choisir 1 à 5 étoiles, saisir votre nom et écrire au moins 2 caractères.",
+      "reviews.error": "Veuillez choisir 1 à 5 étoiles, saisir votre nom, un e-mail valide et écrire au moins 2 caractères.",
+      "reviews.emailUsed": "Cet e-mail a déjà été utilisé pour publier un avis. Un seul avis est autorisé par personne.",
       "reviews.networkError": "Impossible de publier pour le moment. Vérifiez votre connexion et réessayez.",
       "reviews.saved": "Avis publié définitivement pour tout le monde.",
       "reviews.alreadyTitle": "Merci pour votre avis",
       "reviews.alreadyBadge": "1 / 1 Publié",
-      "reviews.alreadySubmitted": "Vous avez déjà publié votre avis. Chaque visiteur ne peut publier qu'un seul avis.",
+      "reviews.alreadySubmitted": "Vous avez déjà publié votre avis. Un seul avis est autorisé par visiteur et par e-mail.",
       "reviews.seeAllLink": "Voir tous les avis",
       "reviews.reviewSingular": "avis",
       "reviews.reviewPlural": "avis",
@@ -229,6 +237,7 @@
     starPicker: document.getElementById("star-picker"),
     reviewRatingReadout: document.getElementById("review-rating-readout"),
     reviewName: document.getElementById("review-name"),
+    reviewEmail: document.getElementById("review-email"),
     reviewService: document.getElementById("review-service"),
     reviewComment: document.getElementById("review-comment"),
     reviewStatus: document.getElementById("review-status"),
@@ -638,6 +647,7 @@
     els.inputEmail.placeholder = t("form.emailPlaceholder");
     els.inputMessage.placeholder = t("form.messagePlaceholder");
     if (els.reviewName) els.reviewName.placeholder = t("reviews.namePlaceholder");
+    if (els.reviewEmail) els.reviewEmail.placeholder = t("reviews.emailPlaceholder");
     if (els.reviewService) els.reviewService.placeholder = t("reviews.servicePlaceholder");
     if (els.reviewComment) els.reviewComment.placeholder = t("reviews.commentPlaceholder");
 
@@ -1852,10 +1862,12 @@
         if (submittingReview) return;
 
         const name = els.reviewName.value.trim();
+        const email = els.reviewEmail ? els.reviewEmail.value.trim() : "";
         const service = els.reviewService.value.trim();
         const comment = els.reviewComment.value.trim();
+        const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && email.length <= 160;
 
-        if (!name || comment.length < 2 || !(selectedRating >= 1 && selectedRating <= 5)) {
+        if (!name || !emailValid || comment.length < 2 || !(selectedRating >= 1 && selectedRating <= 5)) {
           els.reviewStatus.textContent = t("reviews.error");
           els.reviewStatus.className = "form-status is-error";
           return;
@@ -1873,9 +1885,11 @@
         try {
           const result = await window.REVIEWS_STORE.add({
             name: name,
+            email: email,
             service: service,
             rating: selectedRating,
             comment: comment,
+            lang: currentLang,
           });
 
           if (!result || !result.ok) {
@@ -1883,7 +1897,12 @@
               syncHomeReviewLockUI();
               return;
             }
-            const msgKey = result && result.reason === "validation" ? "reviews.error" : "reviews.networkError";
+            const msgKey =
+              result && result.reason === "email-already-used"
+                ? "reviews.emailUsed"
+                : result && result.reason === "validation"
+                  ? "reviews.error"
+                  : "reviews.networkError";
             els.reviewStatus.textContent = t(msgKey);
             els.reviewStatus.className = "form-status is-error";
             return;

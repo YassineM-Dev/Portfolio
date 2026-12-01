@@ -24,21 +24,28 @@
       "reviewsPage.leaveBtn": "Leave a Review",
       "reviewsPage.ratingLabel": "Rating (1 to 5 stars)",
       "reviewsPage.nameLabel": "Your Name",
+      "reviewsPage.emailLabel": "Your Email",
+      "reviewsPage.emailNote":
+        "Private — never displayed publicly. Used for your thank-you email and one-review limit.",
       "reviewsPage.serviceLabel": "Service (optional)",
       "reviewsPage.commentLabel": "Your Review",
       "reviewsPage.namePlaceholder": "Your name",
+      "reviewsPage.emailPlaceholder": "you@example.com",
       "reviewsPage.servicePlaceholder": "Web Dev, Video Editing, Store...",
       "reviewsPage.commentPlaceholder": "Share your experience...",
       "reviewsPage.submit": "Submit Review",
       "reviewsPage.publishing": "Publishing...",
       "reviewsPage.cancel": "Cancel",
-      "reviewsPage.error": "Please select 1–5 stars, enter your name, and write at least 2 characters.",
+      "reviewsPage.error":
+        "Please select 1–5 stars, enter your name, a valid email, and write at least 2 characters.",
+      "reviewsPage.emailUsed":
+        "This email has already been used to submit a review. Each person can submit one review.",
       "reviewsPage.networkError": "Could not publish right now. Please check your connection and try again.",
       "reviewsPage.saved": "Review published permanently for everyone.",
       "reviewsPage.alreadyTitle": "Thank you for your review",
       "reviewsPage.alreadyBadge": "1 / 1 Submitted",
       "reviewsPage.alreadySubmitted":
-        "You have already published your review. Each visitor can submit one review.",
+        "You have already published your review. Each visitor and email can submit one review.",
       "reviewsPage.submittedBtn": "Review Submitted",
       "reviewsPage.all": "All",
       "reviewsPage.reviewSingular": "review",
@@ -63,21 +70,28 @@
       "reviewsPage.leaveBtn": "Laisser un avis",
       "reviewsPage.ratingLabel": "Note (1 à 5 étoiles)",
       "reviewsPage.nameLabel": "Votre nom",
+      "reviewsPage.emailLabel": "Votre e-mail",
+      "reviewsPage.emailNote":
+        "Privé — jamais affiché publiquement. Utilisé pour votre e-mail de remerciement et la limite d'un avis.",
       "reviewsPage.serviceLabel": "Service (optionnel)",
       "reviewsPage.commentLabel": "Votre avis",
       "reviewsPage.namePlaceholder": "Votre nom",
+      "reviewsPage.emailPlaceholder": "vous@exemple.com",
       "reviewsPage.servicePlaceholder": "Dev web, montage vidéo, boutique...",
       "reviewsPage.commentPlaceholder": "Partagez votre expérience...",
       "reviewsPage.submit": "Publier l'avis",
       "reviewsPage.publishing": "Publication...",
       "reviewsPage.cancel": "Annuler",
-      "reviewsPage.error": "Veuillez choisir 1 à 5 étoiles, saisir votre nom et écrire au moins 2 caractères.",
+      "reviewsPage.error":
+        "Veuillez choisir 1 à 5 étoiles, saisir votre nom, un e-mail valide et écrire au moins 2 caractères.",
+      "reviewsPage.emailUsed":
+        "Cet e-mail a déjà été utilisé pour publier un avis. Un seul avis est autorisé par personne.",
       "reviewsPage.networkError": "Impossible de publier pour le moment. Vérifiez votre connexion et réessayez.",
       "reviewsPage.saved": "Avis publié définitivement pour tout le monde.",
       "reviewsPage.alreadyTitle": "Merci pour votre avis",
       "reviewsPage.alreadyBadge": "1 / 1 Publié",
       "reviewsPage.alreadySubmitted":
-        "Vous avez déjà publié votre avis. Chaque visiteur ne peut publier qu'un seul avis.",
+        "Vous avez déjà publié votre avis. Un seul avis est autorisé par visiteur et par e-mail.",
       "reviewsPage.submittedBtn": "Avis publié",
       "reviewsPage.all": "Tous",
       "reviewsPage.reviewSingular": "avis",
@@ -118,6 +132,7 @@
     starPicker: document.getElementById("page-star-picker"),
     ratingReadout: document.getElementById("page-rating-readout"),
     inputName: document.getElementById("page-review-name"),
+    inputEmail: document.getElementById("page-review-email"),
     inputService: document.getElementById("page-review-service"),
     inputComment: document.getElementById("page-review-comment"),
     submitBtn: document.getElementById("page-review-submit"),
@@ -275,6 +290,7 @@
     });
 
     els.inputName.placeholder = t("reviewsPage.namePlaceholder");
+    if (els.inputEmail) els.inputEmail.placeholder = t("reviewsPage.emailPlaceholder");
     els.inputService.placeholder = t("reviewsPage.servicePlaceholder");
     els.inputComment.placeholder = t("reviewsPage.commentPlaceholder");
     if (!submittingReview) {
@@ -452,12 +468,15 @@
 
       const payload = {
         name: els.inputName.value.trim(),
+        email: els.inputEmail ? els.inputEmail.value.trim() : "",
         service: els.inputService.value.trim(),
         rating: selectedRating,
         comment: els.inputComment.value.trim(),
+        lang: currentLang,
       };
+      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(payload.email) && payload.email.length <= 160;
 
-      if (!payload.name || payload.comment.length < 2 || !(payload.rating >= 1 && payload.rating <= 5)) {
+      if (!payload.name || !emailValid || payload.comment.length < 2 || !(payload.rating >= 1 && payload.rating <= 5)) {
         els.status.textContent = t("reviewsPage.error");
         els.status.className = "form-status is-error";
         return;
@@ -477,7 +496,11 @@
             return;
           }
           const msgKey =
-            result && result.reason === "validation" ? "reviewsPage.error" : "reviewsPage.networkError";
+            result && result.reason === "email-already-used"
+              ? "reviewsPage.emailUsed"
+              : result && result.reason === "validation"
+                ? "reviewsPage.error"
+                : "reviewsPage.networkError";
           els.status.textContent = t(msgKey);
           els.status.className = "form-status is-error";
           return;
