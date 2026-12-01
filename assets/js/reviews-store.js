@@ -140,26 +140,28 @@
       const rating = Math.min(5, Math.max(1, Math.round(Number(review.rating) || 5)));
       const stars = `${rating} / 5`;
 
+      const formData = new FormData();
+      formData.append("_subject", `New Portfolio Review (${stars}) — ${review.name}`);
+      formData.append("_template", "table");
+      formData.append("_captcha", "false");
+      formData.append("Reviewer", review.name);
+      formData.append("Rating", stars);
+      formData.append("Service", review.service || "Not specified");
+      formData.append("Review", review.comment);
+      formData.append("Date", review.date || formatIsoDate(new Date()));
+      formData.append("Document_ID", review.id || "");
+      formData.append("Page", window.location.href);
+      formData.append(
+        "Manage_Reviews",
+        "https://console.firebase.google.com/project/yassine-portfolio-review-857e0/firestore"
+      );
+
       fetch(`https://formsubmit.co/ajax/${recipient}`, {
         method: "POST",
-        keepalive: true,
         headers: {
-          "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify({
-          _subject: `New Portfolio Review (${stars}) — ${review.name}`,
-          _template: "table",
-          _captcha: "false",
-          Reviewer: review.name,
-          Rating: stars,
-          Service: review.service || "Not specified",
-          Review: review.comment,
-          Date: review.date || formatIsoDate(new Date()),
-          Document_ID: review.id || "",
-          Page: window.location.href,
-          Manage_Reviews: "https://console.firebase.google.com/project/yassine-portfolio-review-857e0/firestore",
-        }),
+        body: formData,
       }).catch(() => {
         // Non-blocking: Firestore review is already saved permanently
       });
