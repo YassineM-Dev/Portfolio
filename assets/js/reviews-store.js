@@ -54,6 +54,13 @@
     } catch (e) {}
   }
 
+  function clearCookieFlag() {
+    try {
+      const securePart = window.location && window.location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = `${SUBMITTED_COOKIE}=; path=/; max-age=0; SameSite=Lax${securePart}`;
+    } catch (e) {}
+  }
+
   function readSubmittedReceipt() {
     try {
       const raw = localStorage.getItem(SUBMITTED_KEY);
@@ -96,6 +103,19 @@
       localStorage.setItem(SUBMITTED_KEY, JSON.stringify(receipt));
     } catch (e) {}
     writeCookieFlag();
+  }
+
+  function clearSubmittedReceipt() {
+    submittedReceipt = null;
+    try {
+      localStorage.removeItem(SUBMITTED_KEY);
+    } catch (e) {}
+    clearCookieFlag();
+  }
+
+  function syncStorageState() {
+    submittedReceipt = readSubmittedReceipt();
+    cachedItems = readCache();
   }
 
   function readCache() {
@@ -262,6 +282,10 @@
         notifyListeners();
         return true;
       }
+      if (submittedReceipt && (!submittedReceipt.id || submittedReceipt.id === uid)) {
+        clearSubmittedReceipt();
+        notifyListeners();
+      }
     } catch (err) {
       console.error("Failed checking existing reviewer document:", err);
     }
@@ -296,6 +320,7 @@
         reviewsQuery,
         (snapshot) => {
           const fresh = [];
+          let foundOwn = false;
           snapshot.forEach((docSnap) => {
             const raw = docSnap.data({ serverTimestamps: "estimate" }) || {};
             const norm = normalizeReview({
@@ -310,10 +335,15 @@
             if (isValidReview(norm)) {
               fresh.push(norm);
               if (currentUid && docSnap.id === currentUid) {
+                foundOwn = true;
                 writeSubmittedReceipt(norm);
               }
             }
           });
+
+          if (currentUid && !foundOwn && hasCloudSync && submittedReceipt && submittedReceipt.id === currentUid) {
+            clearSubmittedReceipt();
+          }
 
           fresh.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
           cachedItems = fresh;
@@ -487,6 +517,52 @@
     }
   }
 
+  function isOwnReview(reviewId) {
+    if (!reviewId) return false;
+    const idStr = String(reviewId);
+    if (currentUid && idStr === currentUid) return true;
+    if (submittedReceipt && submittedReceipt.id && idStr === submittedReceipt.id) return true;
+    return false;
+  }
+
+  async function deleteOwn() {
+    const initialized = await readyPromise;
+    if (!initialized || !dbInstance || !firestoreMod || !authInstance || !authMod) {
+      return { ok: false, reason: "network", error: initError };
+    }
+
+    let uid = null;
+    try {
+      uid = await ensureAnonymousUid();
+    } catch (authErr) {
+      console.error("Failed anonymous sign-in before review delete:", authErr);
+      return { ok: false, reason: "network", error: authErr };
+    }
+
+    if (!uid) {
+      return { ok: false, reason: "network" };
+    }
+
+    try {
+      const reviewRef = firestoreMod.doc(dbInstance, COLLECTION_NAME, uid);
+      await firestoreMod.deleteDoc(reviewRef);
+
+      cachedItems = cachedItems.filter((item) => item.id !== uid);
+      writeCache(cachedItems);
+      clearSubmittedReceipt();
+      lastSubmitAttemptAt = 0;
+      notifyListeners();
+      return { ok: true, id: uid };
+    } catch (err) {
+      console.error("Failed to delete own review from Firestore:", err);
+      return {
+        ok: false,
+        reason: err && err.code === "permission-denied" ? "forbidden" : "network",
+        error: err,
+      };
+    }
+  }
+
   function subscribe(listener) {
     if (typeof listener !== "function") return function () {};
     listeners.add(listener);
@@ -530,10 +606,13 @@
     SUBMITTED_KEY,
     ready: readyPromise,
     isSynced: () => hasCloudSync,
+    syncStorageState,
     hasSubmitted,
     getSubmittedReview,
+    isOwnReview,
     getAll,
     add,
+    deleteOwn,
     subscribe,
     getStats,
     starIcon,

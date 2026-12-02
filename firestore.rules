@@ -8,9 +8,9 @@ rules_version = '2';
 //
 // Collection: reviews
 // Document ID: Firebase Auth UID (`request.auth.uid`, e.g. Anonymous Auth) for
-//   newly submitted reviews so each visitor UID can publish strictly at most
-//   one review. Existing pre-auth reviews with auto-generated IDs remain
-//   publicly readable and immutable.
+//   newly submitted reviews so each visitor UID can hold strictly at most one
+//   active review at a time. Existing pre-auth reviews with auto-generated IDs
+//   remain publicly readable, non-editable, and non-deletable from client SDKs.
 // Access Model:
 //   - Explicitly public portfolio Client Reviews showcase for reads.
 //   - Contains NO PII (no emails, phone numbers, IP addresses, or private data).
@@ -21,20 +21,26 @@ rules_version = '2';
 //     `orderBy("createdAt", "desc"), limit(100)` while preventing unbounded
 //     collection scrapes.
 //   - Authenticated `create` only (Firebase Anonymous Auth): enforces strictly
-//     1 review per `request.auth.uid` by requiring `reviewId == request.auth.uid`
-//     and `!exists(/databases/$(database)/documents/reviews/$(request.auth.uid))`,
+//     at most 1 active review per `request.auth.uid` by requiring
+//     `reviewId == request.auth.uid` and
+//     `!exists(/databases/$(database)/documents/reviews/$(request.auth.uid))`,
 //     paired with strict schema, type, length, format, and `serverTimestamp()`
 //     validation.
-//   - Strictly immutable and non-deletable from client SDKs (`update` and
-//     `delete` are unconditionally denied; moderation is performed via Firebase
-//     Console or trusted server Admin SDK only).
+//   - In-place `update` is unconditionally denied (`allow update: if false;`);
+//     reviews cannot be mutated in place and clients replace a review cleanly
+//     by deleting their own document and creating a new validated one.
+//   - Strictly owner-only `delete` (`allow delete: if isOwner(reviewId);`): an
+//     authenticated visitor can delete ONLY their own `/reviews/{request.auth.uid}`
+//     document (allowing them to publish a replacement review afterward). No
+//     visitor can delete another visitor's review or any pre-auth review;
+//     site-wide moderation is performed via Firebase Console / CLI / Admin SDK.
 // Fields:
 //   - name: string (required, 1–80 chars, non-blank single-line) - Reviewer display name
 //   - service: string (required key, 0–80 chars, empty string allowed) - Optional service tag
 //   - rating: int (required, integer 1–5) - Star rating
 //   - comment: string (required, 2–1000 chars, non-blank, multiline allowed) - Review body
 //   - date: string (required, exact 10 chars YYYY-MM-DD) - Display date string (format-validated)
-//   - createdAt: timestamp (required, must equal request.time / serverTimestamp(), immutable) - Authoritative creation time
+//   - createdAt: timestamp (required, must equal request.time / serverTimestamp()) - Authoritative creation time
 //
 // All other collections and subcollections are explicitly denied by default.
 //
@@ -129,7 +135,7 @@ service cloud.firestore {
     // Collection Rules
     // ===============================================================
 
-    // Public Client Reviews collection (1 immutable review per authenticated visitor UID)
+    // Public Client Reviews collection (at most 1 active review per authenticated visitor UID; owner-only delete & replace)
     match /reviews/{reviewId} {
       // Public single-document read (all visitors can read any review, including pre-auth reviews)
       allow get: if true;
@@ -137,16 +143,21 @@ service cloud.firestore {
       // Bounded public list query (allows orderBy("createdAt", "desc"), limit(100))
       allow list: if isValidReviewsListQuery();
 
-      // Strictly 1 review per Firebase Auth visitor UID:
+      // Strictly at most 1 active review per Firebase Auth visitor UID:
       // requires authentication, document ID == request.auth.uid, no existing review for this UID,
       // and strict schema, type, size, format, and serverTimestamp() validation
       allow create: if isOwner(reviewId) &&
         !exists(/databases/$(database)/documents/reviews/$(request.auth.uid)) &&
         isValidReview(request.resource.data);
 
-      // Strictly immutable & non-deletable forever from client SDKs
-      // (If client updates are ever enabled in the future, must pair ownership checks with isValidReview() and immutable field guards)
-      allow update, delete: if false;
+      // Reviews cannot be mutated in place; clients delete their own review and recreate cleanly
+      // (If client updates are ever enabled in the future, must pair isOwner(reviewId) with isValidReview(request.resource.data) and immutable field guards)
+      allow update: if false;
+
+      // Strictly owner-only delete: verifies request.auth != null && request.auth.uid == reviewId,
+      // allowing authenticated visitors to remove ONLY their own review (and publish a replacement),
+      // while blocking deletion of any other visitor's review or legacy pre-auth reviews
+      allow delete: if isOwner(reviewId);
     }
 
     // Explicit default-deny fallback for all other collections and subcollections

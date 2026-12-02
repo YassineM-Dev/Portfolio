@@ -62,10 +62,16 @@
       "reviews.publishing": "Publishing...",
       "reviews.error": "Please choose 1–5 stars, enter your name, and write at least 2 characters.",
       "reviews.networkError": "Could not publish right now. Please check your connection and try again.",
-      "reviews.saved": "Review published permanently for everyone.",
+      "reviews.saved": "Review published for everyone.",
       "reviews.alreadyTitle": "Thank you for your review",
       "reviews.alreadyBadge": "1 / 1 Submitted",
-      "reviews.alreadySubmitted": "You have already published your review. Each visitor can submit one review.",
+      "reviews.alreadySubmitted": "You have already published your review. You can delete it anytime to write a new one.",
+      "reviews.deleteOwn": "Delete & Write New",
+      "reviews.confirmDelete": "Confirm Delete",
+      "reviews.cancel": "Cancel",
+      "reviews.deleting": "Deleting...",
+      "reviews.deleted": "Your previous review was deleted. You can now publish a new one.",
+      "reviews.deleteError": "Could not delete your review right now. Please try again.",
       "reviews.seeAllLink": "View all reviews",
       "reviews.reviewSingular": "review",
       "reviews.reviewPlural": "reviews",
@@ -151,10 +157,16 @@
       "reviews.publishing": "Publication...",
       "reviews.error": "Veuillez choisir 1 à 5 étoiles, saisir votre nom et écrire au moins 2 caractères.",
       "reviews.networkError": "Impossible de publier pour le moment. Vérifiez votre connexion et réessayez.",
-      "reviews.saved": "Avis publié définitivement pour tout le monde.",
+      "reviews.saved": "Avis publié pour tout le monde.",
       "reviews.alreadyTitle": "Merci pour votre avis",
       "reviews.alreadyBadge": "1 / 1 Publié",
-      "reviews.alreadySubmitted": "Vous avez déjà publié votre avis. Chaque visiteur ne peut publier qu'un seul avis.",
+      "reviews.alreadySubmitted": "Vous avez déjà publié votre avis. Vous pouvez le supprimer à tout moment pour en publier un nouveau.",
+      "reviews.deleteOwn": "Supprimer et réécrire",
+      "reviews.confirmDelete": "Confirmer",
+      "reviews.cancel": "Annuler",
+      "reviews.deleting": "Suppression...",
+      "reviews.deleted": "Votre ancien avis a été supprimé. Vous pouvez maintenant en publier un nouveau.",
+      "reviews.deleteError": "Impossible de supprimer votre avis pour le moment. Réessayez.",
       "reviews.seeAllLink": "Voir tous les avis",
       "reviews.reviewSingular": "avis",
       "reviews.reviewPlural": "avis",
@@ -190,6 +202,8 @@
   let selectedRating = 0;
   let hoveredRating = 0;
   let lastFocusedElement = null;
+  let confirmingDeleteHome = false;
+  let deletingOwnHome = false;
   const PAGE_LOADED_AT = Date.now();
 
   const els = {
@@ -325,6 +339,10 @@
 
   function downloadIcon() {
     return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>`;
+  }
+
+  function trashIcon() {
+    return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>`;
   }
 
   function serviceIcon(kind) {
@@ -958,6 +976,23 @@
         `
         : "";
 
+    const deleteControls = confirmingDeleteHome
+      ? `
+        <button type="button" class="btn btn-danger" data-delete-own-confirm="1"${deletingOwnHome ? " disabled" : ""}>
+          ${trashIcon()}
+          <span>${escapeHtml(t(deletingOwnHome ? "reviews.deleting" : "reviews.confirmDelete"))}</span>
+        </button>
+        <button type="button" class="btn btn-secondary" data-delete-own-cancel="1"${deletingOwnHome ? " disabled" : ""}>
+          <span>${escapeHtml(t("reviews.cancel"))}</span>
+        </button>
+      `
+      : `
+        <button type="button" class="btn btn-danger-subtle" data-delete-own-init="1">
+          ${trashIcon()}
+          <span>${escapeHtml(t("reviews.deleteOwn"))}</span>
+        </button>
+      `;
+
     lockBox.innerHTML = `
       <div class="review-locked-head">
         <span class="review-locked-icon" aria-hidden="true">
@@ -968,10 +1003,14 @@
       <h3 class="review-locked-title">${escapeHtml(t("reviews.alreadyTitle"))}</h3>
       <p class="review-locked-desc">${escapeHtml(t("reviews.alreadySubmitted"))}</p>
       ${minePreview}
-      <a href="reviews.html" class="btn btn-secondary">
-        <span>${escapeHtml(t("reviews.seeAllLink"))}</span>
-        ${arrowRightIcon()}
-      </a>
+      <div class="review-locked-actions">
+        ${deleteControls}
+        <a href="reviews.html" class="btn btn-secondary">
+          <span>${escapeHtml(t("reviews.seeAllLink"))}</span>
+          ${arrowRightIcon()}
+        </a>
+      </div>
+      <p class="form-status" id="home-delete-status" role="status" aria-live="polite"></p>
     `;
   }
 
@@ -1824,11 +1863,18 @@
         window.REVIEWS_STORE &&
         (event.key === window.REVIEWS_STORE.CACHE_KEY || event.key === window.REVIEWS_STORE.SUBMITTED_KEY)
       ) {
+        if (typeof window.REVIEWS_STORE.syncStorageState === "function") {
+          window.REVIEWS_STORE.syncStorageState();
+        }
+        confirmingDeleteHome = false;
         renderReviewsSummary();
       }
     });
 
     window.addEventListener("pageshow", () => {
+      if (window.REVIEWS_STORE && typeof window.REVIEWS_STORE.syncStorageState === "function") {
+        window.REVIEWS_STORE.syncStorageState();
+      }
       renderReviewsSummary();
     });
 
@@ -1948,8 +1994,51 @@
       });
     }
 
-    // Client review submission (permanent public publish via Cloud Firestore)
+    // Client review submission & owner-only delete/resubmit (Cloud Firestore)
     if (els.reviewForm && window.REVIEWS_STORE) {
+      els.reviewForm.addEventListener("click", async (event) => {
+        if (event.target.closest("[data-delete-own-init]")) {
+          confirmingDeleteHome = true;
+          syncHomeReviewLockUI();
+          return;
+        }
+        if (event.target.closest("[data-delete-own-cancel]")) {
+          confirmingDeleteHome = false;
+          syncHomeReviewLockUI();
+          return;
+        }
+        if (event.target.closest("[data-delete-own-confirm]")) {
+          if (deletingOwnHome || typeof window.REVIEWS_STORE.deleteOwn !== "function") return;
+          deletingOwnHome = true;
+          syncHomeReviewLockUI();
+          try {
+            const res = await window.REVIEWS_STORE.deleteOwn();
+            deletingOwnHome = false;
+            if (!res || !res.ok) {
+              confirmingDeleteHome = false;
+              syncHomeReviewLockUI();
+              const errEl = document.getElementById("home-delete-status");
+              if (errEl) {
+                errEl.textContent = t("reviews.deleteError");
+                errEl.className = "form-status is-error";
+              }
+              return;
+            }
+            confirmingDeleteHome = false;
+            els.reviewForm.reset();
+            selectedRating = 0;
+            hoveredRating = 0;
+            updateStarPickerUI();
+            renderReviewsSummary();
+            els.reviewStatus.textContent = t("reviews.deleted");
+            els.reviewStatus.className = "form-status is-success";
+            if (els.reviewName) els.reviewName.focus({ preventScroll: true });
+          } finally {
+            deletingOwnHome = false;
+          }
+        }
+      });
+
       let submittingReview = false;
       els.reviewForm.addEventListener("submit", async (event) => {
         event.preventDefault();

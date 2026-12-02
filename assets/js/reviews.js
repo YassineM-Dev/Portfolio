@@ -17,7 +17,7 @@
       "reviewsPage.title": "All Client Reviews",
       "reviewsPage.directHeading": "Leave a Review",
       "reviewsPage.directSubtitle":
-        "Share your experience working with Yassine. Published reviews are permanent and visible to everyone.",
+        "Share your experience working with Yassine. Published reviews are visible to everyone, and you can delete and replace yours anytime.",
       "reviewsPage.directFormTitle": "Rate Your Experience",
       "reviewsPage.copyLink": "Copy Review Link",
       "reviewsPage.linkCopied": "Link Copied",
@@ -34,11 +34,18 @@
       "reviewsPage.cancel": "Cancel",
       "reviewsPage.error": "Please select 1–5 stars, enter your name, and write at least 2 characters.",
       "reviewsPage.networkError": "Could not publish right now. Please check your connection and try again.",
-      "reviewsPage.saved": "Review published permanently for everyone.",
+      "reviewsPage.saved": "Review published for everyone.",
       "reviewsPage.alreadyTitle": "Thank you for your review",
       "reviewsPage.alreadyBadge": "1 / 1 Submitted",
       "reviewsPage.alreadySubmitted":
-        "You have already published your review. Each visitor can submit one review.",
+        "You have already published your review. You can delete it anytime to write a new one.",
+      "reviewsPage.deleteOwn": "Delete & Write New",
+      "reviewsPage.deleteShort": "Delete",
+      "reviewsPage.confirmDelete": "Confirm Delete",
+      "reviewsPage.deleting": "Deleting...",
+      "reviewsPage.deleted": "Your previous review was deleted. You can now publish a new one.",
+      "reviewsPage.deleteError": "Could not delete your review right now. Please try again.",
+      "reviewsPage.yourReview": "Your review",
       "reviewsPage.submittedBtn": "Review Submitted",
       "reviewsPage.all": "All",
       "reviewsPage.reviewSingular": "review",
@@ -56,7 +63,7 @@
       "reviewsPage.title": "Tous les avis clients",
       "reviewsPage.directHeading": "Laisser un avis",
       "reviewsPage.directSubtitle":
-        "Partagez votre expérience avec Yassine. Les avis publiés sont permanents et visibles par tous.",
+        "Partagez votre expérience avec Yassine. Les avis publiés sont visibles par tous, et vous pouvez supprimer et remplacer le vôtre à tout moment.",
       "reviewsPage.directFormTitle": "Évaluez votre expérience",
       "reviewsPage.copyLink": "Copier le lien d'avis",
       "reviewsPage.linkCopied": "Lien copié",
@@ -73,11 +80,18 @@
       "reviewsPage.cancel": "Annuler",
       "reviewsPage.error": "Veuillez choisir 1 à 5 étoiles, saisir votre nom et écrire au moins 2 caractères.",
       "reviewsPage.networkError": "Impossible de publier pour le moment. Vérifiez votre connexion et réessayez.",
-      "reviewsPage.saved": "Avis publié définitivement pour tout le monde.",
+      "reviewsPage.saved": "Avis publié pour tout le monde.",
       "reviewsPage.alreadyTitle": "Merci pour votre avis",
       "reviewsPage.alreadyBadge": "1 / 1 Publié",
       "reviewsPage.alreadySubmitted":
-        "Vous avez déjà publié votre avis. Chaque visiteur ne peut publier qu'un seul avis.",
+        "Vous avez déjà publié votre avis. Vous pouvez le supprimer à tout moment pour en publier un nouveau.",
+      "reviewsPage.deleteOwn": "Supprimer et réécrire",
+      "reviewsPage.deleteShort": "Supprimer",
+      "reviewsPage.confirmDelete": "Confirmer",
+      "reviewsPage.deleting": "Suppression...",
+      "reviewsPage.deleted": "Votre ancien avis a été supprimé. Vous pouvez maintenant en publier un nouveau.",
+      "reviewsPage.deleteError": "Impossible de supprimer votre avis pour le moment. Réessayez.",
+      "reviewsPage.yourReview": "Votre avis",
       "reviewsPage.submittedBtn": "Avis publié",
       "reviewsPage.all": "Tous",
       "reviewsPage.reviewSingular": "avis",
@@ -94,6 +108,8 @@
   let selectedRating = 0;
   let hoveredRating = 0;
   let submittingReview = false;
+  let confirmingDeleteOwn = false;
+  let deletingOwn = false;
   let closeTimer = 0;
   const PAGE_LOADED_AT = Date.now();
 
@@ -150,6 +166,10 @@
 
   function padCount(n) {
     return String(n).padStart(2, "0");
+  }
+
+  function trashIcon() {
+    return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>`;
   }
 
   function formatDate(iso) {
@@ -251,6 +271,23 @@
         `
         : "";
 
+    const deleteControls = confirmingDeleteOwn
+      ? `
+        <button type="button" class="btn btn-danger" data-delete-own-confirm="1"${deletingOwn ? " disabled" : ""}>
+          ${trashIcon()}
+          <span>${escapeHtml(t(deletingOwn ? "reviewsPage.deleting" : "reviewsPage.confirmDelete"))}</span>
+        </button>
+        <button type="button" class="btn btn-secondary" data-delete-own-cancel="1"${deletingOwn ? " disabled" : ""}>
+          <span>${escapeHtml(t("reviewsPage.cancel"))}</span>
+        </button>
+      `
+      : `
+        <button type="button" class="btn btn-danger-subtle" data-delete-own-init="1">
+          ${trashIcon()}
+          <span>${escapeHtml(t("reviewsPage.deleteOwn"))}</span>
+        </button>
+      `;
+
     lockBox.innerHTML = `
       <div class="review-locked-head">
         <span class="review-locked-icon" aria-hidden="true">
@@ -261,6 +298,10 @@
       <h2 class="review-locked-title">${escapeHtml(t("reviewsPage.alreadyTitle"))}</h2>
       <p class="review-locked-desc">${escapeHtml(t("reviewsPage.alreadySubmitted"))}</p>
       ${minePreview}
+      <div class="review-locked-actions">
+        ${deleteControls}
+      </div>
+      <p class="form-status" id="page-delete-status" role="status" aria-live="polite"></p>
     `;
   }
 
@@ -356,8 +397,37 @@
     }
 
     els.grid.innerHTML = filtered
-      .map(
-        (rev) => `
+      .map((rev) => {
+        const isMine = typeof STORE.isOwnReview === "function" && STORE.isOwnReview(rev.id);
+        const ownerBar = isMine
+          ? `
+            <div class="review-card-owner-bar">
+              <span class="review-owner-pill mono">${escapeHtml(t("reviewsPage.yourReview"))}</span>
+              <div class="review-owner-actions">
+                ${
+                  confirmingDeleteOwn
+                    ? `
+                      <button type="button" class="review-inline-btn is-confirm-btn" data-delete-own-confirm="1"${deletingOwn ? " disabled" : ""}>
+                        ${trashIcon()}
+                        <span>${escapeHtml(t(deletingOwn ? "reviewsPage.deleting" : "reviewsPage.confirmDelete"))}</span>
+                      </button>
+                      <button type="button" class="review-inline-btn" data-delete-own-cancel="1"${deletingOwn ? " disabled" : ""}>
+                        <span>${escapeHtml(t("reviewsPage.cancel"))}</span>
+                      </button>
+                    `
+                    : `
+                      <button type="button" class="review-inline-btn is-danger-btn" data-delete-own-init="1">
+                        ${trashIcon()}
+                        <span>${escapeHtml(t("reviewsPage.deleteShort"))}</span>
+                      </button>
+                    `
+                }
+              </div>
+            </div>
+          `
+          : "";
+
+        return `
         <article class="review-item-card" data-review-id="${escapeHtml(rev.id)}">
           <div class="review-item-top">
             ${STORE.renderStars(rev.rating, 15)}
@@ -371,9 +441,10 @@
             </div>
             <time class="review-item-date mono">${escapeHtml(formatDate(rev.date))}</time>
           </div>
+          ${ownerBar}
         </article>
-      `
-      )
+      `;
+      })
       .join("");
   }
 
@@ -421,7 +492,65 @@
       });
     }
 
+    async function handleDeleteOwnClick(event) {
+      if (event.target.closest("[data-delete-own-init]")) {
+        confirmingDeleteOwn = true;
+        renderPage();
+        return true;
+      }
+      if (event.target.closest("[data-delete-own-cancel]")) {
+        confirmingDeleteOwn = false;
+        renderPage();
+        return true;
+      }
+      if (event.target.closest("[data-delete-own-confirm]")) {
+        if (deletingOwn || typeof STORE.deleteOwn !== "function") return true;
+        deletingOwn = true;
+        renderPage();
+        try {
+          const res = await STORE.deleteOwn();
+          deletingOwn = false;
+          if (!res || !res.ok) {
+            confirmingDeleteOwn = false;
+            renderPage();
+            const errEl = document.getElementById("page-delete-status") || els.status;
+            if (errEl) {
+              errEl.textContent = t("reviewsPage.deleteError");
+              errEl.className = "form-status is-error";
+            }
+            return true;
+          }
+          confirmingDeleteOwn = false;
+          renderPage();
+          if (IS_DIRECT_PAGE) {
+            els.composerForm.reset();
+            selectedRating = 0;
+            hoveredRating = 0;
+            updateStarPickerUI();
+            els.composerForm.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            els.inputName.focus({ preventScroll: true });
+          } else {
+            openComposer();
+          }
+          els.status.textContent = t("reviewsPage.deleted");
+          els.status.className = "form-status is-success";
+        } finally {
+          deletingOwn = false;
+        }
+        return true;
+      }
+      return false;
+    }
+
+    els.composerForm.addEventListener("click", (event) => {
+      void handleDeleteOwnClick(event);
+    });
+
     els.grid.addEventListener("click", (event) => {
+      if (event.target.closest("[data-delete-own-init], [data-delete-own-cancel], [data-delete-own-confirm]")) {
+        void handleDeleteOwnClick(event);
+        return;
+      }
       const openBtn = event.target.closest("[data-open-composer]");
       if (openBtn) {
         openComposer();
@@ -526,8 +655,19 @@
 
     window.addEventListener("storage", (event) => {
       if (event.key === STORE.CACHE_KEY || event.key === STORE.SUBMITTED_KEY) {
+        if (typeof STORE.syncStorageState === "function") {
+          STORE.syncStorageState();
+        }
+        confirmingDeleteOwn = false;
         renderPage();
       }
+    });
+
+    window.addEventListener("pageshow", () => {
+      if (typeof STORE.syncStorageState === "function") {
+        STORE.syncStorageState();
+      }
+      renderPage();
     });
   }
 
