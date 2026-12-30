@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261230a" />
-  <script src="assets/js/theme-init.js?v=20261230a"></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261230b" />
+  <script src="assets/js/theme-init.js?v=20261230b"></script>
 </head>
 <body>
   <div class="custom-bg" aria-hidden="true">
@@ -36,6 +36,7 @@
       </a>
 
       <nav class="nav-links" id="primary-nav" aria-label="Primary navigation">
+        <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
         <a href="#projects" class="nav-link" data-i18n="nav.projects">Projects</a>
         <a href="#services" class="nav-link" data-i18n="nav.services">Services</a>
         <a href="#editing" class="nav-link" data-i18n="nav.editing">Editing</a>
@@ -115,11 +116,37 @@
           </div>
           <div class="metric-item">
             <dt class="mono" data-i18n="metrics.location">Location</dt>
-            <dd id="metric-location">Tunisia</dd>
+            <dd class="metric-location-val"><span id="metric-location">Tunisia</span><span class="metric-live-time mono" id="hero-local-time"></span></dd>
           </div>
         </dl>
       </div>
     </section>
+
+    <!-- Dynamic Capabilities Marquee -->
+    <div class="marquee-band" aria-hidden="true">
+      <div class="marquee-track">
+        <div class="marquee-group mono">
+          <span>Software Engineering</span><span class="marquee-sep">/</span>
+          <span>PC Optimiser</span><span class="marquee-sep">/</span>
+          <span>Video Editor &middot; 120 FPS</span><span class="marquee-sep">/</span>
+          <span>Discord Server Setup</span><span class="marquee-sep">/</span>
+          <span>PC Analyser &amp; Diagnostics</span><span class="marquee-sep">/</span>
+          <span>C# &middot; .NET 8</span><span class="marquee-sep">/</span>
+          <span>TypeScript &amp; Web Apps</span><span class="marquee-sep">/</span>
+          <span>Python Automation</span><span class="marquee-sep">/</span>
+        </div>
+        <div class="marquee-group mono" aria-hidden="true">
+          <span>Software Engineering</span><span class="marquee-sep">/</span>
+          <span>PC Optimiser</span><span class="marquee-sep">/</span>
+          <span>Video Editor &middot; 120 FPS</span><span class="marquee-sep">/</span>
+          <span>Discord Server Setup</span><span class="marquee-sep">/</span>
+          <span>PC Analyser &amp; Diagnostics</span><span class="marquee-sep">/</span>
+          <span>C# &middot; .NET 8</span><span class="marquee-sep">/</span>
+          <span>TypeScript &amp; Web Apps</span><span class="marquee-sep">/</span>
+          <span>Python Automation</span><span class="marquee-sep">/</span>
+        </div>
+      </div>
+    </div>
 
     <!-- Projects -->
     <section class="section" id="projects">
@@ -626,14 +653,18 @@
   </div>
 
   <button type="button" class="back-to-top-btn" id="back-to-top" aria-label="Back to top" title="Back to top">
+    <svg class="btt-ring" viewBox="0 0 44 44" aria-hidden="true">
+      <circle class="btt-ring-track" cx="22" cy="22" r="20"></circle>
+      <circle class="btt-ring-fill" id="btt-ring-fill" cx="22" cy="22" r="20"></circle>
+    </svg>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M12 19V5"></path>
       <path d="m5 12 7-7 7 7"></path>
     </svg>
   </button>
 
-  <script src="assets/js/data.js?v=20261230a" defer></script>
-  <script src="assets/js/reviews-store.js?v=20261230a" defer></script>
-  <script src="assets/js/app.js?v=20261230a" defer></script>
+  <script src="assets/js/data.js?v=20261230b" defer></script>
+  <script src="assets/js/reviews-store.js?v=20261230b" defer></script>
+  <script src="assets/js/app.js?v=20261230b" defer></script>
 </body>
 </html>

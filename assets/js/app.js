@@ -212,7 +212,11 @@
     footerYear: document.getElementById("footer-year"),
     heroEyebrow: document.getElementById("hero-eyebrow"),
     heroEyebrowText: document.getElementById("hero-eyebrow-text"),
+    navIndicator: document.getElementById("nav-indicator"),
+    heroLocalTime: document.getElementById("hero-local-time"),
     scrollProgressBar: document.getElementById("scroll-progress-bar"),
+    bttRingFill: document.getElementById("btt-ring-fill"),
+    bgGrid: document.querySelector(".bg-grid"),
     backToTop: document.getElementById("back-to-top"),
     heroAvailability: document.getElementById("hero-availability"),
     heroHeadline: document.getElementById("hero-headline"),
@@ -1167,24 +1171,247 @@
   let servicesLastFrame = 0;
   let servicesLastActiveIndex = -1;
 
+  function renderServicePreview(svc) {
+    if (svc.id === "pc-optimiser") {
+      return `
+        <div class="preview-canvas" aria-hidden="true">
+          <div class="mock-window">
+            <div class="mock-topbar">
+              <div class="mock-dots"><span></span><span></span><span></span></div>
+              <span class="mock-path">pc-optimiser / telemetry &middot; win-x64</span>
+            </div>
+            <div class="svc-stage">
+              <div class="svc-meter-list">
+                <div class="svc-meter-row">
+                  <div class="svc-meter-head">
+                    <span>FPS Stability &amp; Frame Pacing</span>
+                    <span class="svc-meter-val">+42%</span>
+                  </div>
+                  <div class="svc-meter-bar"><div class="svc-meter-fill" style="width: 92%;"></div></div>
+                </div>
+                <div class="svc-meter-row">
+                  <div class="svc-meter-head">
+                    <span>Input &amp; Network Latency</span>
+                    <span class="svc-meter-val">-38%</span>
+                  </div>
+                  <div class="svc-meter-bar"><div class="svc-meter-fill" style="width: 84%;"></div></div>
+                </div>
+                <div class="svc-meter-row">
+                  <div class="svc-meter-head">
+                    <span>System Debloat &amp; Startup Clean</span>
+                    <span class="svc-meter-val">100%</span>
+                  </div>
+                  <div class="svc-meter-bar"><div class="svc-meter-fill" style="width: 98%;"></div></div>
+                </div>
+              </div>
+              <div class="svc-stage-footer">
+                <span>Restore Point &middot; DNS 1.1.1.1</span>
+                <span class="edu-live-pill">Safe</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (svc.id === "video-editor") {
+      return `
+        <div class="preview-canvas" aria-hidden="true">
+          <div class="mock-window">
+            <div class="mock-topbar">
+              <div class="mock-dots"><span></span><span></span><span></span></div>
+              <span class="mock-path">video-studio / 4k &middot; 120fps &middot; cc</span>
+            </div>
+            <div class="svc-stage">
+              <div class="svc-nle-tracks">
+                <div class="svc-nle-playhead"></div>
+                <div class="svc-nle-row">
+                  <span class="nle-label mono">V2</span>
+                  <div class="svc-nle-lane">
+                    <span class="svc-nle-clip is-accent" style="left: 6%; width: 38%;">Color Grade</span>
+                    <span class="svc-nle-clip is-accent" style="left: 48%; width: 44%;">Velocity &amp; VFX</span>
+                  </div>
+                </div>
+                <div class="svc-nle-row">
+                  <span class="nle-label mono">V1</span>
+                  <div class="svc-nle-lane">
+                    <span class="svc-nle-clip" style="left: 0%; width: 30%;">Hook</span>
+                    <span class="svc-nle-clip" style="left: 32%; width: 40%;">Main Cut</span>
+                    <span class="svc-nle-clip" style="left: 74%; width: 26%;">Outro</span>
+                  </div>
+                </div>
+                <div class="svc-nle-row">
+                  <span class="nle-label mono">A1</span>
+                  <div class="svc-nle-lane">
+                    <span class="svc-nle-clip" style="left: 0%; width: 100%;">Beat Sync &middot; SFX &middot; Mastering</span>
+                  </div>
+                </div>
+              </div>
+              <div class="svc-stage-footer">
+                <span>After Effects &middot; Premiere Pro</span>
+                <span class="edu-live-pill">120 FPS</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (svc.id === "developer") {
+      return `
+        <div class="preview-canvas" aria-hidden="true">
+          <div class="mock-window">
+            <div class="mock-topbar">
+              <div class="mock-dots"><span></span><span></span><span></span></div>
+              <span class="mock-path">dev-studio / app.ts &middot; .net8</span>
+            </div>
+            <div class="svc-stage">
+              <div class="svc-code-lines">
+                <div class="svc-code-line"><span class="svc-code-num">01</span><span><span class="svc-code-kw">export async function</span> buildApp() {</span></div>
+                <div class="svc-code-line is-active"><span class="svc-code-num">02</span><span>&nbsp;&nbsp;<span class="svc-code-kw">const</span> stack = ["C#", "TS", "Python"];<span class="svc-code-caret"></span></span></div>
+                <div class="svc-code-line"><span class="svc-code-num">03</span><span>&nbsp;&nbsp;<span class="svc-code-kw">return</span> deploy({ speed: "60fps", clean: true });</span></div>
+                <div class="svc-code-line"><span class="svc-code-num">04</span><span>}</span></div>
+              </div>
+              <div class="svc-stage-footer">
+                <span>Desktop &middot; Web &middot; Bots &amp; APIs</span>
+                <span class="edu-live-pill">0 Errors</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (svc.id === "discord-setup") {
+      return `
+        <div class="preview-canvas" aria-hidden="true">
+          <div class="mock-window">
+            <div class="mock-topbar">
+              <div class="mock-dots"><span></span><span></span><span></span></div>
+              <span class="mock-path">discord-setup / architecture &middot; security</span>
+            </div>
+            <div class="svc-stage">
+              <div class="svc-dc-layout">
+                <div class="svc-dc-box">
+                  <span class="svc-dc-title">Channels</span>
+                  <span class="svc-dc-chan is-active"># verify-rules</span>
+                  <span class="svc-dc-chan"># support-tickets</span>
+                  <span class="svc-dc-chan"># audit-security</span>
+                </div>
+                <div class="svc-dc-box">
+                  <span class="svc-dc-title">Roles &amp; Guard</span>
+                  <div class="svc-dc-roles">
+                    <span class="svc-dc-role">@Owner</span>
+                    <span class="svc-dc-role">@Mod</span>
+                    <span class="svc-dc-role">@VIP</span>
+                    <span class="svc-dc-role">AutoRole</span>
+                  </div>
+                </div>
+              </div>
+              <div class="svc-stage-footer">
+                <span>Permissions &middot; Tickets &middot; Bots</span>
+                <span class="edu-live-pill">Anti-Nuke</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (svc.id === "pc-analyser") {
+      return `
+        <div class="preview-canvas" aria-hidden="true">
+          <div class="mock-window">
+            <div class="mock-topbar">
+              <div class="mock-dots"><span></span><span></span><span></span></div>
+              <span class="mock-path">pc-analyser / hardware-audit</span>
+            </div>
+            <div class="svc-stage">
+              <div class="svc-scan-wrap">
+                <div class="svc-scan-beam"></div>
+                <div class="svc-diag-grid">
+                  <div class="svc-diag-cell">
+                    <span class="svc-diag-k">CPU Thermals</span>
+                    <span class="svc-diag-v">42&deg;C &middot; Optimal</span>
+                  </div>
+                  <div class="svc-diag-cell">
+                    <span class="svc-diag-k">GPU Load</span>
+                    <span class="svc-diag-v">54&deg;C &middot; Healthy</span>
+                  </div>
+                  <div class="svc-diag-cell">
+                    <span class="svc-diag-k">Bottleneck</span>
+                    <span class="svc-diag-v">0% Detected</span>
+                  </div>
+                  <div class="svc-diag-cell">
+                    <span class="svc-diag-k">Processes</span>
+                    <span class="svc-diag-v">Audited &middot; Clean</span>
+                  </div>
+                </div>
+              </div>
+              <div class="svc-stage-footer">
+                <span>Hardware &middot; Thermals &middot; Crash Audit</span>
+                <span class="edu-live-pill">Verified</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="preview-canvas" aria-hidden="true">
+        <div class="mock-window">
+          <div class="mock-topbar">
+            <div class="mock-dots"><span></span><span></span><span></span></div>
+            <span class="mock-path">custom-solutions / tailored-bundle</span>
+          </div>
+          <div class="svc-stage">
+            <div class="svc-bundle-grid">
+              <div class="svc-bundle-node is-accent"><span class="svc-bundle-dot"></span><span>Custom Bots</span></div>
+              <div class="svc-bundle-node"><span class="svc-bundle-dot"></span><span>Editing Packs</span></div>
+              <div class="svc-bundle-node"><span class="svc-bundle-dot"></span><span>Tech Support</span></div>
+              <div class="svc-bundle-node is-accent"><span class="svc-bundle-dot"></span><span>Full Bundles</span></div>
+            </div>
+            <div class="svc-stage-footer">
+              <span>Multi-Service &middot; Fast Delivery</span>
+              <span class="edu-live-pill">Custom</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function buildServiceCardHtml(svc, realIndex, isClone) {
     const cloneAttrs = isClone ? ` data-clone="true" aria-hidden="true"` : "";
     const tabAttr = isClone ? ' tabindex="-1"' : "";
+    const serviceLabel = currentLang === "fr" ? "Service" : "Service";
     return `
       <article class="service-card" data-service-id="${escapeHtml(svc.id)}" data-real-index="${realIndex}"${cloneAttrs}>
-        <div class="service-card-top">
-          <span class="service-icon-box">${serviceIcon(svc.icon)}</span>
-          <span class="service-index mono">${escapeHtml(svc.index)}</span>
+        <div class="card-preview service-preview">
+          ${renderServicePreview(svc)}
         </div>
-        <h3 class="service-card-title">${escapeHtml(localized(svc.title))}</h3>
-        <p class="service-card-desc">${escapeHtml(localized(svc.desc))}</p>
-        <div class="tag-list service-tags">
-          ${(Array.isArray(svc.tags) ? svc.tags : []).map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}
+        <div class="service-card-body">
+          <div class="card-meta mono">
+            <span class="card-meta-left">
+              <span>${escapeHtml(svc.index)}</span>
+              <span>/</span>
+              <span>${escapeHtml(serviceLabel)}</span>
+            </span>
+            <span class="service-icon-box" aria-hidden="true">${serviceIcon(svc.icon)}</span>
+          </div>
+          <h3 class="card-title">${escapeHtml(localized(svc.title))}</h3>
+          <p class="card-summary">${escapeHtml(localized(svc.desc))}</p>
+          <div class="tag-list">
+            ${(Array.isArray(svc.tags) ? svc.tags : []).map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}
+          </div>
+          <div class="card-cta-wrap">
+            <a href="#contact" class="btn btn-secondary card-cta-btn" data-service-prefill="${escapeHtml(svc.id)}"${tabAttr}>
+              <span>${escapeHtml(t("services.request"))}</span>
+              ${arrowRightIcon()}
+            </a>
+          </div>
         </div>
-        <a href="#contact" class="service-card-cta" data-service-prefill="${escapeHtml(svc.id)}"${tabAttr}>
-          <span>${escapeHtml(t("services.request"))}</span>
-          ${arrowRightIcon()}
-        </a>
       </article>
     `;
   }
@@ -1247,10 +1474,10 @@
       const near = Math.max(0, 1 - Math.min(1, normDist));
       const farT = Math.max(0, Math.min(1, normDist - 1));
 
-      const scale = normDist <= 1 ? 0.92 + 0.08 * near : 0.92 - 0.05 * farT;
-      const opacity = normDist <= 1 ? 0.62 + 0.38 * near : 0.62 - 0.24 * farT;
-      const liftY = normDist <= 1 ? 5 * (1 - near) : 5 + 4 * farT;
-      const sat = normDist <= 1 ? 0.78 + 0.22 * near : 0.78 - 0.18 * farT;
+      const scale = normDist <= 1 ? 0.9 + 0.1 * near : 0.9 - 0.05 * farT;
+      const opacity = normDist <= 1 ? 0.5 + 0.5 * near : 0.5 - 0.22 * farT;
+      const liftY = normDist <= 1 ? 6 * (1 - near) : 6 + 4 * farT;
+      const sat = normDist <= 1 ? 0.7 + 0.3 * near : 0.7 - 0.2 * farT;
 
       card.style.setProperty("--card-scale", scale.toFixed(4));
       card.style.setProperty("--card-opacity", opacity.toFixed(4));
@@ -2467,6 +2694,7 @@
       } catch (e) {}
       renderAll();
       resetHeroRoleCycler();
+      requestAnimationFrame(updateNavIndicatorToActive);
       if (!els.modal.hidden && els.modal.dataset.activeProject) {
         openModal(els.modal.dataset.activeProject);
       }
@@ -2721,6 +2949,7 @@
               navLinks.forEach((link) => {
                 link.classList.toggle("is-active", link.getAttribute("href") === `#${id}`);
               });
+              updateNavIndicatorToActive();
             }
           });
         },
@@ -2728,6 +2957,67 @@
       );
       sections.forEach((sec) => spy.observe(sec));
     }
+  }
+
+  function moveNavIndicatorTo(link) {
+    if (!els.navIndicator || !els.primaryNav || !link) return;
+    if (window.innerWidth <= 720) {
+      els.navIndicator.classList.remove("is-ready");
+      return;
+    }
+    const left = link.offsetLeft;
+    const width = link.offsetWidth;
+    if (width <= 0) return;
+    els.navIndicator.style.width = `${width}px`;
+    els.navIndicator.style.transform = `translate3d(${left}px, 0, 0)`;
+    els.navIndicator.classList.add("is-ready");
+  }
+
+  function updateNavIndicatorToActive() {
+    if (!els.primaryNav || !els.navIndicator) return;
+    const active =
+      els.primaryNav.querySelector(".nav-link.is-active") ||
+      els.primaryNav.querySelector(".nav-link");
+    if (active) moveNavIndicatorTo(active);
+  }
+
+  function setupNavIndicator() {
+    if (!els.primaryNav || !els.navIndicator) return;
+    const links = Array.from(els.primaryNav.querySelectorAll(".nav-link"));
+    links.forEach((link) => {
+      link.addEventListener("pointerenter", () => moveNavIndicatorTo(link));
+      link.addEventListener("focus", () => moveNavIndicatorTo(link));
+    });
+    els.primaryNav.addEventListener("pointerleave", updateNavIndicatorToActive);
+    window.addEventListener("resize", updateNavIndicatorToActive, { passive: true });
+    requestAnimationFrame(updateNavIndicatorToActive);
+  }
+
+  function setupLiveClock() {
+    if (!els.heroLocalTime) return;
+    const formatter =
+      typeof Intl !== "undefined" && Intl.DateTimeFormat
+        ? new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Africa/Tunis",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false,
+          })
+        : null;
+
+    function updateClock() {
+      const now = new Date();
+      const timeText = formatter
+        ? formatter.format(now)
+        : `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+      els.heroLocalTime.textContent = `${timeText} CET`;
+    }
+
+    updateClock();
+    setInterval(() => {
+      if (!document.hidden) updateClock();
+    }, 1000);
   }
 
   function setupCursorGlow() {
@@ -2846,6 +3136,7 @@
 
   function setupScrollDynamics() {
     let scrollRaf = 0;
+    const RING_CIRCUMFERENCE = 125.66;
 
     function updateScrollUI() {
       scrollRaf = 0;
@@ -2856,8 +3147,16 @@
       if (els.scrollProgressBar) {
         els.scrollProgressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
       }
+      if (els.bttRingFill) {
+        const dashOffset = RING_CIRCUMFERENCE * (1 - ratio);
+        els.bttRingFill.style.strokeDashoffset = dashOffset.toFixed(2);
+      }
+      if (els.bgGrid) {
+        const gridShift = Math.min(36, scrollTop * 0.035);
+        els.bgGrid.style.setProperty("--grid-y", `${(-gridShift).toFixed(2)}px`);
+      }
       if (els.backToTop) {
-        els.backToTop.classList.toggle("is-visible", scrollTop > 460);
+        els.backToTop.classList.toggle("is-visible", scrollTop > 420);
       }
     }
 
@@ -2886,24 +3185,59 @@
   }
 
   function setupDynamicMicroInteractions() {
-    // Interactive radial cursor sheen on all major cards
+    // Interactive radial cursor sheen & subtle 3D perspective tilt on cards
     const sheenSelector =
       ".skill-card, .editor-main-card, .editor-cta-card, .owner-card, .reviews-summary-card, .contact-form";
+    const tiltSelector =
+      ".project-card.is-selected, .service-card.is-selected, .skill-card, .editor-main-card, .editor-cta-card";
+    const finePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+    let activeTiltedCard = null;
+
+    function clearTilt(card) {
+      if (!card) return;
+      card.style.removeProperty("--tilt-x");
+      card.style.removeProperty("--tilt-y");
+    }
+
     document.addEventListener(
       "pointermove",
       (event) => {
         if (event.pointerType === "touch") return;
+
         const card = event.target.closest(sheenSelector);
-        if (!card) return;
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty("--cx", `${(event.clientX - rect.left).toFixed(1)}px`);
-        card.style.setProperty("--cy", `${(event.clientY - rect.top).toFixed(1)}px`);
+        if (card) {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--cx", `${(event.clientX - rect.left).toFixed(1)}px`);
+          card.style.setProperty("--cy", `${(event.clientY - rect.top).toFixed(1)}px`);
+        }
+
+        if (finePointer) {
+          const tiltCard = event.target.closest(tiltSelector);
+          if (activeTiltedCard && activeTiltedCard !== tiltCard) {
+            clearTilt(activeTiltedCard);
+            activeTiltedCard = null;
+          }
+          if (tiltCard && !sliderDragging && !servicesDragging) {
+            const rect = tiltCard.getBoundingClientRect();
+            const nx = (event.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+            const ny = (event.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+            const rx = (-ny * 5.2).toFixed(2);
+            const ry = (nx * 5.2).toFixed(2);
+            tiltCard.style.setProperty("--tilt-x", `${rx}deg`);
+            tiltCard.style.setProperty("--tilt-y", `${ry}deg`);
+            activeTiltedCard = tiltCard;
+          }
+        }
       },
       { passive: true }
     );
 
+    document.addEventListener("pointerleave", () => {
+      clearTilt(activeTiltedCard);
+      activeTiltedCard = null;
+    });
+
     // Subtle magnetic pull on fine-pointer desktop CTAs
-    const finePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
     if (finePointer) {
       document.querySelectorAll(".btn-magnetic").forEach((btn) => {
         btn.addEventListener(
@@ -2941,7 +3275,7 @@
             const targetVal = parseInt(node.textContent || "", 10);
             if (!Number.isFinite(targetVal) || targetVal <= 1) return;
             const start = performance.now();
-            const duration = 640;
+            const duration = 680;
             function step(now) {
               const p = Math.min(1, (now - start) / duration);
               const eased = 1 - Math.pow(1 - p, 3);
@@ -2956,6 +3290,37 @@
       );
       countTargets.forEach((el) => countObserver.observe(el));
     }
+
+    // Live count-up for Core Skills percentage readouts synced with bar reveal
+    if ("IntersectionObserver" in window && els.coreSkillsList) {
+      const skillCard = els.coreSkillsList.closest(".skill-card");
+      if (skillCard) {
+        const pctObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              pctObserver.unobserve(entry.target);
+              const pctNodes = els.coreSkillsList.querySelectorAll(".skill-bar-pct");
+              pctNodes.forEach((node) => {
+                const targetPct = parseInt(node.textContent || "", 10);
+                if (!Number.isFinite(targetPct) || targetPct <= 0) return;
+                const start = performance.now();
+                const duration = 820;
+                function tick(now) {
+                  const p = Math.min(1, (now - start) / duration);
+                  const eased = 1 - Math.pow(1 - p, 3);
+                  node.textContent = `${Math.round(targetPct * eased)}%`;
+                  if (p < 1) requestAnimationFrame(tick);
+                }
+                requestAnimationFrame(tick);
+              });
+            });
+          },
+          { threshold: 0.25 }
+        );
+        pctObserver.observe(skillCard);
+      }
+    }
   }
 
   function renderAll() {
@@ -2969,6 +3334,8 @@
   renderAll();
   setupEvents();
   setupRevealAndScrollSpy();
+  setupNavIndicator();
+  setupLiveClock();
   setupCursorGlow();
   resetHeroRoleCycler();
   setupScrollDynamics();
