@@ -211,6 +211,9 @@
     footerName: document.getElementById("footer-name"),
     footerYear: document.getElementById("footer-year"),
     heroEyebrow: document.getElementById("hero-eyebrow"),
+    heroEyebrowText: document.getElementById("hero-eyebrow-text"),
+    scrollProgressBar: document.getElementById("scroll-progress-bar"),
+    backToTop: document.getElementById("back-to-top"),
     heroAvailability: document.getElementById("hero-availability"),
     heroHeadline: document.getElementById("hero-headline"),
     heroSubheadline: document.getElementById("hero-subheadline"),
@@ -230,7 +233,16 @@
     sliderPrev: document.getElementById("slider-prev"),
     sliderNext: document.getElementById("slider-next"),
     servicesCount: document.getElementById("services-count"),
+    servicesSliderShell: document.getElementById("services-slider-shell"),
+    servicesViewport: document.getElementById("services-viewport"),
     servicesGrid: document.getElementById("services-grid"),
+    servicesSliderControls: document.getElementById("services-slider-controls"),
+    servicesIndicator: document.getElementById("services-indicator"),
+    servicesActiveTitle: document.getElementById("services-active-title"),
+    servicesDots: document.getElementById("services-dots"),
+    servicesAutoplay: document.getElementById("services-autoplay"),
+    servicesPrev: document.getElementById("services-prev"),
+    servicesNext: document.getElementById("services-next"),
     coreSkillsCount: document.getElementById("core-skills-count"),
     coreSkillsList: document.getElementById("core-skills-list"),
     languagesCount: document.getElementById("languages-count"),
@@ -678,7 +690,11 @@
     els.brandName.textContent = p.name;
     els.footerName.textContent = p.name;
     els.footerYear.textContent = String(new Date().getFullYear());
-    els.heroEyebrow.textContent = localized(p.eyebrow);
+    if (els.heroEyebrowText) {
+      els.heroEyebrowText.textContent = localized(p.eyebrow);
+    } else if (els.heroEyebrow) {
+      els.heroEyebrow.textContent = localized(p.eyebrow);
+    }
     els.heroAvailability.textContent = localized(p.availability);
     els.heroHeadline.textContent = localized(p.headline);
     els.heroSubheadline.textContent = localized(p.subheadline);
@@ -708,33 +724,8 @@
       ? paragraphs.map((line) => `<p>${escapeHtml(line)}</p>`).join("")
       : "";
 
-    // Services section
-    if (els.servicesGrid && Array.isArray(DATA.services)) {
-      if (els.servicesCount) {
-        els.servicesCount.textContent = padCount(DATA.services.length);
-      }
-      els.servicesGrid.innerHTML = DATA.services
-        .map(
-          (svc) => `
-          <article class="service-card" data-service-id="${escapeHtml(svc.id)}">
-            <div class="service-card-top">
-              <span class="service-icon-box">${serviceIcon(svc.icon)}</span>
-              <span class="service-index mono">${escapeHtml(svc.index)}</span>
-            </div>
-            <h3 class="service-card-title">${escapeHtml(localized(svc.title))}</h3>
-            <p class="service-card-desc">${escapeHtml(localized(svc.desc))}</p>
-            <div class="tag-list service-tags">
-              ${(Array.isArray(svc.tags) ? svc.tags : []).map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}
-            </div>
-            <a href="#contact" class="service-card-cta" data-service-prefill="${escapeHtml(svc.id)}">
-              <span>${escapeHtml(t("services.request"))}</span>
-              ${arrowRightIcon()}
-            </a>
-          </article>
-        `
-        )
-        .join("");
-    }
+    // Services infinite 360 spotlight slider
+    renderServicesSlider();
 
     // Video Editor & Collaboration section
     if (DATA.editor) {
@@ -1155,6 +1146,385 @@
     snapTrackToIndex(sliderTrackIndex);
     requestAnimationFrame(() => {
       snapTrackToIndex(sliderTrackIndex);
+    });
+  }
+
+  const SERVICES_AUTOPLAY_MS = 4600;
+  const SERVICES_CLONE_COUNT = 3;
+  const SERVICES_ANIM_MS = 560;
+
+  let servicesItems = [];
+  let servicesRealCount = 0;
+  let servicesInfinite = false;
+  let servicesTrackIndex = 0;
+  let servicesCurrentX = 0;
+  let servicesAnimRaf = 0;
+  let servicesAnimating = false;
+  let servicesAutoplayEnabled = true;
+  let servicesHoverPaused = false;
+  let servicesDragging = false;
+  let servicesAutoplayElapsed = 0;
+  let servicesLastFrame = 0;
+  let servicesLastActiveIndex = -1;
+
+  function buildServiceCardHtml(svc, realIndex, isClone) {
+    const cloneAttrs = isClone ? ` data-clone="true" aria-hidden="true"` : "";
+    const tabAttr = isClone ? ' tabindex="-1"' : "";
+    return `
+      <article class="service-card" data-service-id="${escapeHtml(svc.id)}" data-real-index="${realIndex}"${cloneAttrs}>
+        <div class="service-card-top">
+          <span class="service-icon-box">${serviceIcon(svc.icon)}</span>
+          <span class="service-index mono">${escapeHtml(svc.index)}</span>
+        </div>
+        <h3 class="service-card-title">${escapeHtml(localized(svc.title))}</h3>
+        <p class="service-card-desc">${escapeHtml(localized(svc.desc))}</p>
+        <div class="tag-list service-tags">
+          ${(Array.isArray(svc.tags) ? svc.tags : []).map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}
+        </div>
+        <a href="#contact" class="service-card-cta" data-service-prefill="${escapeHtml(svc.id)}"${tabAttr}>
+          <span>${escapeHtml(t("services.request"))}</span>
+          ${arrowRightIcon()}
+        </a>
+      </article>
+    `;
+  }
+
+  function getServicesCards() {
+    return els.servicesGrid ? Array.from(els.servicesGrid.querySelectorAll(".service-card")) : [];
+  }
+
+  function getServicesGeometry() {
+    const cards = getServicesCards();
+    if (!cards.length || !els.servicesViewport || !els.servicesGrid) {
+      return { cards, vpW: 0, cardW: 0, gap: 20, step: 0 };
+    }
+    const vpW = els.servicesViewport.clientWidth;
+    const cardW = cards[0].offsetWidth;
+    const gap = parseFloat(window.getComputedStyle(els.servicesGrid).gap) || 20;
+    return { cards, vpW, cardW, gap, step: cardW + gap };
+  }
+
+  function getServicesTrackXForIndex(trackIdx, geom) {
+    const g = geom || getServicesGeometry();
+    return (g.vpW - g.cardW) / 2 - trackIdx * g.step;
+  }
+
+  function servicesTrackToRealIndex(trackIdx) {
+    if (servicesRealCount <= 0) return 0;
+    if (!servicesInfinite) return Math.min(servicesRealCount - 1, Math.max(0, trackIdx));
+    return (((trackIdx - SERVICES_CLONE_COUNT) % servicesRealCount) + servicesRealCount) % servicesRealCount;
+  }
+
+  function stopServicesAnimation() {
+    if (servicesAnimRaf) {
+      cancelAnimationFrame(servicesAnimRaf);
+      servicesAnimRaf = 0;
+    }
+    servicesAnimating = false;
+    if (els.servicesGrid) els.servicesGrid.classList.remove("is-animating");
+  }
+
+  function applyServicesTrackTransform(x, activeTrackOverride) {
+    servicesCurrentX = x;
+    if (!els.servicesGrid) return;
+    els.servicesGrid.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+
+    const g = getServicesGeometry();
+    if (!g.cards.length || !g.step) return;
+
+    const vpCenter = g.vpW / 2;
+    let closestIdx = 0;
+    let closestDist = Infinity;
+
+    g.cards.forEach((card, idx) => {
+      const cardCenter = x + idx * g.step + g.cardW / 2;
+      const normDist = Math.abs(cardCenter - vpCenter) / g.step;
+      if (normDist < closestDist) {
+        closestDist = normDist;
+        closestIdx = idx;
+      }
+
+      const near = Math.max(0, 1 - Math.min(1, normDist));
+      const farT = Math.max(0, Math.min(1, normDist - 1));
+
+      const scale = normDist <= 1 ? 0.92 + 0.08 * near : 0.92 - 0.05 * farT;
+      const opacity = normDist <= 1 ? 0.62 + 0.38 * near : 0.62 - 0.24 * farT;
+      const liftY = normDist <= 1 ? 5 * (1 - near) : 5 + 4 * farT;
+      const sat = normDist <= 1 ? 0.78 + 0.22 * near : 0.78 - 0.18 * farT;
+
+      card.style.setProperty("--card-scale", scale.toFixed(4));
+      card.style.setProperty("--card-opacity", opacity.toFixed(4));
+      card.style.setProperty("--card-y", `${liftY.toFixed(2)}px`);
+      card.style.setProperty("--card-sat", sat.toFixed(4));
+    });
+
+    const focusIdx = typeof activeTrackOverride === "number" ? activeTrackOverride : closestIdx;
+    g.cards.forEach((card, idx) => {
+      const dist = Math.abs(idx - focusIdx);
+      card.classList.toggle("is-selected", dist === 0);
+      card.classList.toggle("is-side", dist === 1);
+      card.classList.toggle("is-far", dist >= 2);
+    });
+
+    if (servicesDragging) {
+      updateServicesSliderUI(servicesTrackToRealIndex(focusIdx));
+    }
+  }
+
+  function normalizeServicesInfiniteTrack() {
+    if (!servicesInfinite || servicesRealCount <= 1 || !els.servicesGrid) return;
+    const minReal = SERVICES_CLONE_COUNT;
+    const maxReal = SERVICES_CLONE_COUNT + servicesRealCount - 1;
+    if (servicesTrackIndex >= minReal && servicesTrackIndex <= maxReal) return;
+
+    const g = getServicesGeometry();
+    if (!g.step) return;
+    const realIdx = servicesTrackToRealIndex(servicesTrackIndex);
+    const wrappedIdx = SERVICES_CLONE_COUNT + realIdx;
+    const deltaTracks = wrappedIdx - servicesTrackIndex;
+    servicesTrackIndex = wrappedIdx;
+    const wrappedX = servicesCurrentX - deltaTracks * g.step;
+
+    els.servicesGrid.classList.add("is-instant");
+    applyServicesTrackTransform(wrappedX, servicesTrackIndex);
+    void els.servicesGrid.offsetWidth;
+    els.servicesGrid.classList.remove("is-instant");
+  }
+
+  function snapServicesTrackToIndex(trackIdx) {
+    stopServicesAnimation();
+    servicesTrackIndex = trackIdx;
+    const g = getServicesGeometry();
+    if (!g.cards.length || !g.step) {
+      updateServicesSliderUI(0);
+      return;
+    }
+    const targetX = getServicesTrackXForIndex(trackIdx, g);
+    els.servicesGrid.classList.add("is-instant");
+    applyServicesTrackTransform(targetX, trackIdx);
+    void els.servicesGrid.offsetWidth;
+    els.servicesGrid.classList.remove("is-instant");
+    updateServicesSliderUI(servicesTrackToRealIndex(trackIdx));
+  }
+
+  function animateServicesToTrackIndex(targetTrackIdx, durationMs) {
+    const g = getServicesGeometry();
+    if (!g.cards.length || !g.step) return;
+
+    stopServicesAnimation();
+    servicesTrackIndex = targetTrackIdx;
+    servicesAutoplayElapsed = 0;
+
+    updateServicesSliderUI(servicesTrackToRealIndex(targetTrackIdx));
+
+    const startX = servicesCurrentX;
+    const endX = getServicesTrackXForIndex(targetTrackIdx, g);
+    const deltaX = endX - startX;
+    const duration = typeof durationMs === "number" ? durationMs : SERVICES_ANIM_MS;
+
+    if (Math.abs(deltaX) < 0.5 || duration <= 0) {
+      applyServicesTrackTransform(endX, targetTrackIdx);
+      normalizeServicesInfiniteTrack();
+      return;
+    }
+
+    servicesAnimating = true;
+    els.servicesGrid.classList.add("is-animating");
+    const startTime = performance.now();
+
+    function step(now) {
+      const tNorm = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - tNorm, 3.6);
+      applyServicesTrackTransform(startX + deltaX * eased);
+
+      if (tNorm < 1) {
+        servicesAnimRaf = requestAnimationFrame(step);
+      } else {
+        servicesAnimRaf = 0;
+        servicesAnimating = false;
+        applyServicesTrackTransform(endX, targetTrackIdx);
+        normalizeServicesInfiniteTrack();
+        void els.servicesGrid.offsetWidth;
+        els.servicesGrid.classList.remove("is-animating");
+      }
+    }
+
+    servicesAnimRaf = requestAnimationFrame(step);
+  }
+
+  function stepServicesBy(delta) {
+    if (servicesRealCount <= 1) return;
+    normalizeServicesInfiniteTrack();
+    const cards = getServicesCards();
+    const nextIdx = servicesTrackIndex + delta;
+    if (nextIdx >= 0 && nextIdx < cards.length) {
+      animateServicesToTrackIndex(nextIdx);
+    }
+  }
+
+  function goToRealServiceSlide(targetRealIdx) {
+    if (servicesRealCount <= 1) return;
+    normalizeServicesInfiniteTrack();
+    const currentReal = servicesTrackToRealIndex(servicesTrackIndex);
+    const target = ((targetRealIdx % servicesRealCount) + servicesRealCount) % servicesRealCount;
+    if (target === currentReal) {
+      animateServicesToTrackIndex(servicesTrackIndex, 340);
+      return;
+    }
+
+    let delta = target - currentReal;
+    if (delta > servicesRealCount / 2) delta -= servicesRealCount;
+    if (delta < -servicesRealCount / 2) delta += servicesRealCount;
+
+    const cards = getServicesCards();
+    const candidate = servicesTrackIndex + delta;
+    if (candidate >= 0 && candidate < cards.length) {
+      const dur = Math.abs(delta) > 1 ? Math.round(SERVICES_ANIM_MS * 1.15) : SERVICES_ANIM_MS;
+      animateServicesToTrackIndex(candidate, dur);
+    } else {
+      animateServicesToTrackIndex(SERVICES_CLONE_COUNT + target);
+    }
+  }
+
+  function updateServicesProgressFill() {
+    if (!els.servicesDots) return;
+    const activeDot = els.servicesDots.querySelector(".slider-dot.is-active");
+    if (!activeDot) return;
+    const ratio =
+      !servicesAutoplayEnabled || servicesRealCount <= 1
+        ? 1
+        : Math.min(1, Math.max(0.06, servicesAutoplayElapsed / SERVICES_AUTOPLAY_MS));
+    activeDot.style.setProperty("--progress", ratio.toFixed(3));
+  }
+
+  function updateServicesSliderUI(forcedRealIndex) {
+    if (!els.servicesSliderControls) return;
+    const total = servicesRealCount;
+    const activeIndex =
+      typeof forcedRealIndex === "number" ? forcedRealIndex : servicesTrackToRealIndex(servicesTrackIndex);
+
+    if (total === 0) {
+      els.servicesSliderControls.hidden = true;
+      return;
+    }
+    els.servicesSliderControls.hidden = false;
+
+    const slideChanged = servicesLastActiveIndex !== activeIndex;
+    if (els.servicesIndicator) {
+      els.servicesIndicator.textContent = `${padCount(activeIndex + 1)} / ${padCount(total)}`;
+    }
+    if (els.servicesActiveTitle && servicesItems[activeIndex]) {
+      const nextTitle = localized(servicesItems[activeIndex].title) || "";
+      if (els.servicesActiveTitle.textContent !== nextTitle) {
+        els.servicesActiveTitle.textContent = nextTitle;
+        if (servicesLastActiveIndex !== -1) {
+          els.servicesActiveTitle.classList.remove("is-swapping");
+          void els.servicesActiveTitle.offsetWidth;
+          els.servicesActiveTitle.classList.add("is-swapping");
+        }
+      }
+    }
+
+    if (els.servicesViewport) {
+      els.servicesViewport.classList.toggle("has-left-fade", servicesInfinite);
+      els.servicesViewport.classList.toggle("has-right-fade", servicesInfinite);
+    }
+
+    if (els.servicesDots) {
+      if (els.servicesDots.children.length !== total) {
+        let dotsHtml = "";
+        for (let i = 0; i < total; i++) {
+          dotsHtml += `<button type="button" class="slider-dot ${i === activeIndex ? "is-active" : ""}" data-slide="${i}" role="tab" aria-selected="${i === activeIndex ? "true" : "false"}" aria-label="Service ${i + 1}"><span class="slider-dot-fill"></span></button>`;
+        }
+        els.servicesDots.innerHTML = dotsHtml;
+      } else if (slideChanged) {
+        Array.from(els.servicesDots.children).forEach((dot, i) => {
+          const isActive = i === activeIndex;
+          dot.classList.toggle("is-active", isActive);
+          dot.setAttribute("aria-selected", isActive ? "true" : "false");
+          if (!isActive) dot.style.removeProperty("--progress");
+        });
+      }
+    }
+    servicesLastActiveIndex = activeIndex;
+    updateServicesProgressFill();
+
+    const canSlide = total > 1;
+    if (els.servicesPrev) els.servicesPrev.disabled = !canSlide;
+    if (els.servicesNext) els.servicesNext.disabled = !canSlide;
+    if (els.servicesAutoplay) {
+      els.servicesAutoplay.disabled = !canSlide;
+      els.servicesAutoplay.classList.toggle("is-paused", !servicesAutoplayEnabled);
+      els.servicesAutoplay.setAttribute("aria-pressed", servicesAutoplayEnabled ? "false" : "true");
+    }
+  }
+
+  function setupServicesAutoplay() {
+    function frame(now) {
+      if (!servicesLastFrame) servicesLastFrame = now;
+      const dt = Math.min(100, now - servicesLastFrame);
+      servicesLastFrame = now;
+
+      const modalOpen = els.modal && !els.modal.hidden;
+      const shouldRun =
+        servicesAutoplayEnabled &&
+        !servicesHoverPaused &&
+        !servicesDragging &&
+        !servicesAnimating &&
+        !modalOpen &&
+        !document.hidden &&
+        servicesRealCount > 1;
+
+      if (shouldRun) {
+        servicesAutoplayElapsed += dt;
+        if (servicesAutoplayElapsed >= SERVICES_AUTOPLAY_MS) {
+          servicesAutoplayElapsed = 0;
+          stepServicesBy(1);
+        } else {
+          updateServicesProgressFill();
+        }
+      }
+
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function renderServicesSlider() {
+    if (!els.servicesGrid || !Array.isArray(DATA.services)) return;
+    const prevReal = servicesRealCount > 0 ? servicesTrackToRealIndex(servicesTrackIndex) : 0;
+
+    stopServicesAnimation();
+    servicesItems = DATA.services;
+    servicesRealCount = servicesItems.length;
+    servicesInfinite = servicesRealCount > 1;
+
+    if (els.servicesCount) {
+      els.servicesCount.textContent = padCount(servicesRealCount);
+    }
+
+    if (servicesRealCount === 0) {
+      els.servicesGrid.innerHTML = "";
+    } else if (servicesInfinite) {
+      const totalTrack = servicesRealCount + SERVICES_CLONE_COUNT * 2;
+      const parts = [];
+      for (let k = 0; k < totalTrack; k++) {
+        const realIdx = (((k - SERVICES_CLONE_COUNT) % servicesRealCount) + servicesRealCount) % servicesRealCount;
+        const isClone = k < SERVICES_CLONE_COUNT || k >= SERVICES_CLONE_COUNT + servicesRealCount;
+        parts.push(buildServiceCardHtml(servicesItems[realIdx], realIdx, isClone));
+      }
+      els.servicesGrid.innerHTML = parts.join("");
+    } else {
+      els.servicesGrid.innerHTML = buildServiceCardHtml(servicesItems[0], 0, false);
+    }
+
+    const startReal = prevReal < servicesRealCount ? prevReal : 0;
+    servicesTrackIndex = servicesInfinite ? SERVICES_CLONE_COUNT + startReal : 0;
+    servicesAutoplayElapsed = 0;
+    servicesLastActiveIndex = -1;
+    snapServicesTrackToIndex(servicesTrackIndex);
+    requestAnimationFrame(() => {
+      snapServicesTrackToIndex(servicesTrackIndex);
     });
   }
 
@@ -1790,6 +2160,217 @@
       setupSliderAutoplay();
     }
 
+    // Services infinite slider navigation, autoplay, drag/swipe, wheel, and hover sheen
+    if (els.servicesPrev && els.servicesNext && els.servicesDots && els.servicesGrid) {
+      els.servicesPrev.addEventListener("click", () => {
+        stepServicesBy(-1);
+      });
+
+      els.servicesNext.addEventListener("click", () => {
+        stepServicesBy(1);
+      });
+
+      if (els.servicesAutoplay) {
+        els.servicesAutoplay.addEventListener("click", () => {
+          servicesAutoplayEnabled = !servicesAutoplayEnabled;
+          if (servicesAutoplayEnabled) servicesAutoplayElapsed = 0;
+          updateServicesSliderUI();
+        });
+      }
+
+      els.servicesDots.addEventListener("click", (event) => {
+        const dot = event.target.closest(".slider-dot");
+        if (!dot) return;
+        goToRealServiceSlide(Number(dot.getAttribute("data-slide")) || 0);
+      });
+
+      if (els.servicesSliderShell) {
+        els.servicesSliderShell.addEventListener("mouseenter", () => {
+          servicesHoverPaused = true;
+        });
+        els.servicesSliderShell.addEventListener("mouseleave", () => {
+          servicesHoverPaused = false;
+        });
+        els.servicesSliderShell.addEventListener("focusin", () => {
+          servicesHoverPaused = true;
+        });
+        els.servicesSliderShell.addEventListener("focusout", () => {
+          servicesHoverPaused = false;
+        });
+      }
+
+      let svcPointerActive = false;
+      let svcDragAxis = null;
+      let svcDragPointerId = null;
+      let svcStartX = 0;
+      let svcStartY = 0;
+      let svcStartTrackX = 0;
+      let svcStartIndex = 0;
+      let svcLastX = 0;
+      let svcLastTime = 0;
+      let svcVelocity = 0;
+      let svcSuppressClickUntil = 0;
+
+      els.servicesGrid.addEventListener("pointerdown", (event) => {
+        if (servicesRealCount <= 1) return;
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        if (event.target.closest("a, button")) return;
+        stopServicesAnimation();
+        normalizeServicesInfiniteTrack();
+        svcPointerActive = true;
+        svcDragAxis = null;
+        svcDragPointerId = event.pointerId;
+        svcStartX = event.clientX;
+        svcStartY = event.clientY;
+        svcStartTrackX = servicesCurrentX;
+        svcStartIndex = servicesTrackIndex;
+        svcLastX = event.clientX;
+        svcLastTime = performance.now();
+        svcVelocity = 0;
+      });
+
+      window.addEventListener("pointermove", (event) => {
+        if (!svcPointerActive || event.pointerId !== svcDragPointerId) return;
+        const dx = event.clientX - svcStartX;
+        const dy = event.clientY - svcStartY;
+
+        if (!svcDragAxis) {
+          if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+          if (Math.abs(dy) > Math.abs(dx)) {
+            svcPointerActive = false;
+            return;
+          }
+          svcDragAxis = "x";
+          servicesDragging = true;
+          els.servicesGrid.classList.add("is-dragging");
+        }
+
+        const now = performance.now();
+        const dt = Math.max(1, now - svcLastTime);
+        svcVelocity = (event.clientX - svcLastX) / dt;
+        svcLastX = event.clientX;
+        svcLastTime = now;
+
+        const g = getServicesGeometry();
+        let nextX = svcStartTrackX + dx;
+        if (servicesInfinite && g.step > 0) {
+          const loopW = servicesRealCount * g.step;
+          const minX = getServicesTrackXForIndex(SERVICES_CLONE_COUNT + servicesRealCount, g);
+          const maxX = getServicesTrackXForIndex(SERVICES_CLONE_COUNT - 1, g);
+          while (nextX < minX) {
+            nextX += loopW;
+            svcStartTrackX += loopW;
+            svcStartIndex -= servicesRealCount;
+          }
+          while (nextX > maxX) {
+            nextX -= loopW;
+            svcStartTrackX -= loopW;
+            svcStartIndex += servicesRealCount;
+          }
+        }
+        applyServicesTrackTransform(nextX);
+      });
+
+      const endSvcDrag = (event) => {
+        if (!svcPointerActive) return;
+        if (event && event.pointerId != null && event.pointerId !== svcDragPointerId) return;
+        svcPointerActive = false;
+        const wasDragging = servicesDragging;
+        servicesDragging = false;
+        svcDragAxis = null;
+        els.servicesGrid.classList.remove("is-dragging");
+
+        if (wasDragging) {
+          svcSuppressClickUntil = Date.now() + 240;
+          const g = getServicesGeometry();
+          if (g.step > 0) {
+            let targetIdx = Math.round(((g.vpW - g.cardW) / 2 - servicesCurrentX) / g.step);
+            if (targetIdx === svcStartIndex && Math.abs(svcVelocity) > 0.28) {
+              targetIdx += svcVelocity < 0 ? 1 : -1;
+            }
+            targetIdx = Math.max(0, Math.min(g.cards.length - 1, targetIdx));
+            animateServicesToTrackIndex(targetIdx, 460);
+          }
+        }
+      };
+
+      els.servicesGrid.addEventListener(
+        "click",
+        (event) => {
+          if (Date.now() < svcSuppressClickUntil) {
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
+          const card = event.target.closest(".service-card");
+          if (card && !card.classList.contains("is-selected")) {
+            event.preventDefault();
+            event.stopPropagation();
+            const clickedIdx = getServicesCards().indexOf(card);
+            if (clickedIdx >= 0) {
+              animateServicesToTrackIndex(clickedIdx);
+            }
+          }
+        },
+        true
+      );
+
+      window.addEventListener("pointerup", endSvcDrag);
+      window.addEventListener("pointercancel", endSvcDrag);
+
+      let svcWheelCooldownUntil = 0;
+      if (els.servicesViewport) {
+        els.servicesViewport.addEventListener(
+          "wheel",
+          (event) => {
+            if (servicesRealCount <= 1) return;
+            if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || Math.abs(event.deltaX) < 14) {
+              return;
+            }
+            event.preventDefault();
+            const now = Date.now();
+            if (now < svcWheelCooldownUntil) return;
+            svcWheelCooldownUntil = now + 420;
+            stepServicesBy(event.deltaX > 0 ? 1 : -1);
+          },
+          { passive: false }
+        );
+      }
+
+      els.servicesGrid.addEventListener(
+        "pointermove",
+        (event) => {
+          const card = event.target.closest(".service-card");
+          if (!card) return;
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--cx", `${(event.clientX - rect.left).toFixed(1)}px`);
+          card.style.setProperty("--cy", `${(event.clientY - rect.top).toFixed(1)}px`);
+        },
+        { passive: true }
+      );
+
+      els.servicesGrid.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+          stepServicesBy(1);
+        } else if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          stepServicesBy(-1);
+        }
+      });
+
+      window.addEventListener(
+        "resize",
+        () => {
+          normalizeServicesInfiniteTrack();
+          snapServicesTrackToIndex(servicesTrackIndex);
+        },
+        { passive: true }
+      );
+
+      setupServicesAutoplay();
+    }
+
     // Open project modal
     els.projectsGrid.addEventListener("click", (event) => {
       const trigger = event.target.closest("[data-open-modal]");
@@ -1885,6 +2466,7 @@
         localStorage.setItem("yassine_lang", currentLang);
       } catch (e) {}
       renderAll();
+      resetHeroRoleCycler();
       if (!els.modal.hidden && els.modal.dataset.activeProject) {
         openModal(els.modal.dataset.activeProject);
       }
@@ -2195,6 +2777,187 @@
     });
   }
 
+  // Dynamic Hero Role Typewriter Cycler
+  const HERO_ROLES = {
+    en: [
+      "Software & Web Developer",
+      "PC Optimiser & Analyser",
+      "Video Editor · 120 FPS",
+      "Discord Systems Architect",
+    ],
+    fr: [
+      "Développeur Logiciel & Web",
+      "Optimisation & Analyse PC",
+      "Monteur Vidéo · 120 FPS",
+      "Architecte Serveurs Discord",
+    ],
+  };
+
+  let roleTimer = 0;
+  let roleIndex = 0;
+  let roleCharCount = 0;
+  let roleDeleting = false;
+
+  function tickHeroRoleCycler() {
+    if (!els.heroEyebrowText) return;
+    if (document.hidden) {
+      roleTimer = setTimeout(tickHeroRoleCycler, 600);
+      return;
+    }
+
+    const list = HERO_ROLES[currentLang] || HERO_ROLES.en;
+    const target = list[roleIndex % list.length];
+
+    if (!roleDeleting) {
+      roleCharCount = Math.min(target.length, roleCharCount + 1);
+      els.heroEyebrowText.textContent = target.slice(0, roleCharCount);
+      if (roleCharCount >= target.length) {
+        roleDeleting = true;
+        roleTimer = setTimeout(tickHeroRoleCycler, 2400);
+      } else {
+        roleTimer = setTimeout(tickHeroRoleCycler, 48);
+      }
+    } else {
+      roleCharCount = Math.max(0, roleCharCount - 1);
+      els.heroEyebrowText.textContent = target.slice(0, roleCharCount);
+      if (roleCharCount <= 0) {
+        roleDeleting = false;
+        roleIndex = (roleIndex + 1) % list.length;
+        roleTimer = setTimeout(tickHeroRoleCycler, 280);
+      } else {
+        roleTimer = setTimeout(tickHeroRoleCycler, 26);
+      }
+    }
+  }
+
+  function resetHeroRoleCycler() {
+    if (roleTimer) {
+      clearTimeout(roleTimer);
+      roleTimer = 0;
+    }
+    if (!els.heroEyebrowText) return;
+    const list = HERO_ROLES[currentLang] || HERO_ROLES.en;
+    roleIndex = 0;
+    roleDeleting = true;
+    roleCharCount = list[0].length;
+    els.heroEyebrowText.textContent = list[0];
+    roleTimer = setTimeout(tickHeroRoleCycler, 2200);
+  }
+
+  function setupScrollDynamics() {
+    let scrollRaf = 0;
+
+    function updateScrollUI() {
+      scrollRaf = 0;
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const ratio = Math.min(1, Math.max(0, scrollTop / maxScroll));
+
+      if (els.scrollProgressBar) {
+        els.scrollProgressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      }
+      if (els.backToTop) {
+        els.backToTop.classList.toggle("is-visible", scrollTop > 460);
+      }
+    }
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!scrollRaf) scrollRaf = requestAnimationFrame(updateScrollUI);
+      },
+      { passive: true }
+    );
+    window.addEventListener(
+      "resize",
+      () => {
+        if (!scrollRaf) scrollRaf = requestAnimationFrame(updateScrollUI);
+      },
+      { passive: true }
+    );
+
+    if (els.backToTop) {
+      els.backToTop.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    updateScrollUI();
+  }
+
+  function setupDynamicMicroInteractions() {
+    // Interactive radial cursor sheen on all major cards
+    const sheenSelector =
+      ".skill-card, .editor-main-card, .editor-cta-card, .owner-card, .reviews-summary-card, .contact-form";
+    document.addEventListener(
+      "pointermove",
+      (event) => {
+        if (event.pointerType === "touch") return;
+        const card = event.target.closest(sheenSelector);
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--cx", `${(event.clientX - rect.left).toFixed(1)}px`);
+        card.style.setProperty("--cy", `${(event.clientY - rect.top).toFixed(1)}px`);
+      },
+      { passive: true }
+    );
+
+    // Subtle magnetic pull on fine-pointer desktop CTAs
+    const finePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+    if (finePointer) {
+      document.querySelectorAll(".btn-magnetic").forEach((btn) => {
+        btn.addEventListener(
+          "pointermove",
+          (event) => {
+            const rect = btn.getBoundingClientRect();
+            const relX = (event.clientX - rect.left) / rect.width - 0.5;
+            const relY = (event.clientY - rect.top) / rect.height - 0.5;
+            btn.style.transform = `translate3d(${(relX * 8).toFixed(2)}px, ${(relY * 6).toFixed(2)}px, 0)`;
+          },
+          { passive: true }
+        );
+        btn.addEventListener("pointerleave", () => {
+          btn.style.transform = "";
+        });
+      });
+    }
+
+    // Smooth numeric count-up for hero & section badges on first reveal
+    const countTargets = [
+      els.metricProjectCount,
+      els.projectsCount,
+      els.servicesCount,
+      els.coreSkillsCount,
+      els.languagesCount,
+    ].filter(Boolean);
+
+    if ("IntersectionObserver" in window && countTargets.length) {
+      const countObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const node = entry.target;
+            countObserver.unobserve(node);
+            const targetVal = parseInt(node.textContent || "", 10);
+            if (!Number.isFinite(targetVal) || targetVal <= 1) return;
+            const start = performance.now();
+            const duration = 640;
+            function step(now) {
+              const p = Math.min(1, (now - start) / duration);
+              const eased = 1 - Math.pow(1 - p, 3);
+              const current = Math.max(1, Math.round(targetVal * eased));
+              node.textContent = padCount(current);
+              if (p < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+          });
+        },
+        { threshold: 0.4 }
+      );
+      countTargets.forEach((el) => countObserver.observe(el));
+    }
+  }
+
   function renderAll() {
     renderProfile();
     renderFilters();
@@ -2207,4 +2970,7 @@
   setupEvents();
   setupRevealAndScrollSpy();
   setupCursorGlow();
+  resetHeroRoleCycler();
+  setupScrollDynamics();
+  setupDynamicMicroInteractions();
 })();

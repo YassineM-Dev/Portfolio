@@ -290,6 +290,25 @@ textarea {
   border-bottom: 1px solid var(--border);
 }
 
+.scroll-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.scroll-progress-bar {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--highlight), var(--accent));
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
 .header-inner {
   height: 68px;
   display: flex;
@@ -435,6 +454,28 @@ textarea {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  min-height: 18px;
+  min-width: min(248px, 100%);
+}
+
+@keyframes caretBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.eyebrow-caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 13px;
+  margin-left: 5px;
+  background: var(--highlight);
+  animation: caretBlink 0.95s steps(1, end) infinite;
 }
 
 .status-pill {
@@ -791,15 +832,18 @@ textarea {
   cursor: not-allowed;
 }
 
-#slider-autoplay .icon-play {
+#slider-autoplay .icon-play,
+.slider-autoplay-btn .icon-play {
   display: none;
 }
 
-#slider-autoplay.is-paused .icon-pause {
+#slider-autoplay.is-paused .icon-pause,
+.slider-autoplay-btn.is-paused .icon-pause {
   display: none;
 }
 
-#slider-autoplay.is-paused .icon-play {
+#slider-autoplay.is-paused .icon-play,
+.slider-autoplay-btn.is-paused .icon-play {
   display: block;
 }
 
@@ -1771,29 +1815,164 @@ textarea {
   color: var(--text-muted);
 }
 
-/* Services Section */
+/* Services Infinite Spotlight Slider */
+.services-slider-shell {
+  position: relative;
+  --slide-w: clamp(340px, 30vw, 440px);
+  --slide-gap: clamp(16px, 1.8vw, 26px);
+}
+
+.services-viewport {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  touch-action: pan-y;
+  margin: 0 calc(var(--gutter) * -1);
+  width: calc(100% + var(--gutter) * 2);
+}
+
+.services-viewport::before,
+.services-viewport::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 14px;
+  width: clamp(28px, 3.2vw, 64px);
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.services-viewport::before {
+  left: -2px;
+  background: linear-gradient(to right, var(--bg) 15%, transparent);
+}
+
+.services-viewport::after {
+  right: -2px;
+  background: linear-gradient(to left, var(--bg) 15%, transparent);
+}
+
+.services-viewport.has-left-fade::before,
+.services-viewport.has-right-fade::after {
+  opacity: 1;
+}
+
 .services-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(16px, 1.8vw, 24px);
+  display: flex;
+  align-items: stretch;
+  gap: var(--slide-gap);
+  padding: 20px 0 30px;
+  margin: -10px 0 0;
+  cursor: grab;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.services-grid.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.services-grid.is-instant,
+.services-grid.is-instant .service-card {
+  transition: none !important;
+}
+
+.services-grid:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 6px;
+  border-radius: var(--radius-lg);
+}
+
+.services-grid .service-card {
+  flex: 0 0 var(--slide-w);
+  width: var(--slide-w);
 }
 
 .service-card {
+  position: relative;
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: clamp(20px, 2.2vw, 28px);
+  padding: clamp(22px, 2.2vw, 28px);
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 14px;
-  transition: transform 0.22s var(--ease), border-color 0.22s ease, box-shadow 0.22s ease;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  opacity: var(--card-opacity, 1);
+  transform: translate3d(0, var(--card-y, 0px), 0) scale(var(--card-scale, 1));
+  filter: saturate(var(--card-sat, 1));
+  transition: border-color 0.28s var(--ease), box-shadow 0.36s var(--ease);
 }
 
-.service-card:hover {
-  transform: translateY(-3px);
+.services-grid:not(.is-animating):not(.is-dragging) .service-card {
+  transition:
+    opacity 0.28s var(--ease),
+    transform 0.32s var(--ease),
+    filter 0.28s var(--ease),
+    border-color 0.28s var(--ease),
+    box-shadow 0.36s var(--ease);
+}
+
+.service-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 2;
+  background: radial-gradient(
+    320px circle at var(--cx, 50%) var(--cy, 0%),
+    var(--bg-spotlight),
+    transparent 65%
+  );
+  transition: opacity 0.3s ease;
+}
+
+.service-card.is-selected {
   border-color: var(--border-strong);
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 22px 46px -18px rgba(0, 0, 0, 0.16), 0 0 0 1px var(--border-strong);
+  z-index: 2;
+}
+
+[data-theme="dark"] .service-card.is-selected {
+  box-shadow: 0 26px 54px -18px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.service-card.is-selected .service-icon-box {
+  border-color: var(--border-strong);
+  background: var(--highlight-soft);
+  color: var(--highlight);
+}
+
+.service-card.is-selected:hover::before {
+  opacity: 1;
+}
+
+.services-grid:not(.is-animating):not(.is-dragging) .service-card.is-selected:hover {
+  transform: translate3d(0, -3px, 0) scale(1);
+}
+
+.service-card.is-side {
+  cursor: pointer;
+  z-index: 1;
+}
+
+.services-grid:not(.is-animating):not(.is-dragging) .service-card.is-side:hover {
+  opacity: 0.88;
+  transform: translate3d(0, 2px, 0) scale(0.95);
+  filter: saturate(1);
+  border-color: var(--border-strong);
+}
+
+.service-card.is-far {
+  cursor: pointer;
+  z-index: 0;
 }
 
 .service-card-top {
@@ -1804,8 +1983,8 @@ textarea {
 }
 
 .service-icon-box {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface-subtle);
@@ -1813,13 +1992,7 @@ textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-
-.service-card:hover .service-icon-box {
-  border-color: var(--border-strong);
-  background: var(--highlight-soft);
-  color: var(--highlight);
+  transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
 }
 
 .service-index {
@@ -1829,9 +2002,9 @@ textarea {
 
 .service-card-title {
   margin: 0;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: var(--text);
 }
 
@@ -1848,6 +2021,8 @@ textarea {
 }
 
 .service-card-cta {
+  position: relative;
+  z-index: 3;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
@@ -1871,6 +2046,90 @@ textarea {
 
 .service-card-cta:hover svg {
   transform: translateX(3px);
+}
+
+/* Interactive Card Cursor Sheen & Magnetic Buttons */
+.skill-card,
+.editor-main-card,
+.editor-cta-card,
+.owner-card,
+.reviews-summary-card,
+.contact-form {
+  position: relative;
+  overflow: hidden;
+}
+
+.skill-card::after,
+.editor-main-card::after,
+.editor-cta-card::after,
+.owner-card::after,
+.reviews-summary-card::after,
+.contact-form::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    320px circle at var(--cx, 50%) var(--cy, 0%),
+    var(--bg-spotlight),
+    transparent 65%
+  );
+  transition: opacity 0.3s ease;
+}
+
+.skill-card:hover::after,
+.editor-main-card:hover::after,
+.editor-cta-card:hover::after,
+.owner-card:hover::after,
+.reviews-summary-card:hover::after,
+.contact-form:hover::after {
+  opacity: 1;
+}
+
+.btn-magnetic {
+  will-change: transform;
+}
+
+/* Floating Back-to-Top Button */
+.back-to-top-btn {
+  position: fixed;
+  right: clamp(16px, 2vw, 28px);
+  bottom: clamp(18px, 2.2vw, 28px);
+  z-index: 45;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(14px) scale(0.92);
+  pointer-events: none;
+  transition:
+    opacity 0.28s var(--ease),
+    transform 0.3s var(--ease),
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.back-to-top-btn.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.back-to-top-btn:hover {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
+  transform: translateY(-2px) scale(1);
 }
 
 /* Video Editing & Collaboration Section */
@@ -1939,15 +2198,29 @@ textarea {
   gap: 7px;
 }
 
+@keyframes nleSweep {
+  0% {
+    left: 6%;
+  }
+  100% {
+    left: 96%;
+  }
+}
+
 .nle-playhead {
   position: absolute;
   top: -4px;
   bottom: -4px;
-  left: 48%;
+  left: 6%;
   width: 1.5px;
   background: var(--highlight);
   z-index: 3;
   pointer-events: none;
+  animation: nleSweep 7.5s linear infinite;
+}
+
+.editor-timeline-preview:hover .nle-playhead {
+  animation-play-state: paused;
 }
 
 .nle-playhead::before {
@@ -3316,8 +3589,14 @@ textarea {
     --slide-w: min(460px, calc(100vw - 88px));
   }
 
+  .services-slider-shell {
+    --slide-w: min(380px, calc(100vw - 88px));
+  }
+
   .projects-viewport::before,
-  .projects-viewport::after {
+  .projects-viewport::after,
+  .services-viewport::before,
+  .services-viewport::after {
     width: 26px;
   }
 }
@@ -3336,10 +3615,6 @@ textarea {
   .about-grid,
   .contact-grid {
     gap: 36px;
-  }
-
-  .services-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -3435,17 +3710,20 @@ textarea {
     gap: 16px;
   }
 
-  .services-grid {
-    grid-template-columns: 1fr;
-  }
-
   .projects-slider-shell {
     --slide-w: min(360px, calc(100vw - 56px));
     --slide-gap: 14px;
   }
 
+  .services-slider-shell {
+    --slide-w: min(328px, calc(100vw - 56px));
+    --slide-gap: 14px;
+  }
+
   .projects-viewport::before,
-  .projects-viewport::after {
+  .projects-viewport::after,
+  .services-viewport::before,
+  .services-viewport::after {
     width: 16px;
   }
 

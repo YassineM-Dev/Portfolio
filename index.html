@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261202a" />
-  <script src="assets/js/theme-init.js?v=20261201k"></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261230a" />
+  <script src="assets/js/theme-init.js?v=20261230a"></script>
 </head>
 <body>
   <div class="custom-bg" aria-hidden="true">
@@ -68,6 +68,9 @@
         </button>
       </div>
     </div>
+    <div class="scroll-progress-track" aria-hidden="true">
+      <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
+    </div>
   </header>
 
   <main id="main">
@@ -75,7 +78,7 @@
     <section class="hero section">
       <div class="container">
         <div class="hero-meta reveal">
-          <span class="eyebrow mono" id="hero-eyebrow">Software &amp; Web Developer</span>
+          <span class="eyebrow mono" id="hero-eyebrow"><span id="hero-eyebrow-text">Software &amp; Web Developer</span><span class="eyebrow-caret" aria-hidden="true"></span></span>
           <span class="status-pill">
             <span class="status-dot" aria-hidden="true"></span>
             <span id="hero-availability">Available for projects</span>
@@ -91,14 +94,14 @@
         </p>
 
         <div class="hero-actions reveal">
-          <a href="#projects" class="btn btn-primary">
+          <a href="#projects" class="btn btn-primary btn-magnetic">
             <span data-i18n="hero.ctaProjects">View Projects</span>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 12h14"></path>
               <path d="m12 5 7 7-7 7"></path>
             </svg>
           </a>
-          <a href="#contact" class="btn btn-secondary" data-i18n="hero.ctaContact">Get in Touch</a>
+          <a href="#contact" class="btn btn-secondary btn-magnetic" data-i18n="hero.ctaContact">Get in Touch</a>
         </div>
 
         <dl class="hero-metrics reveal" aria-label="Overview">
@@ -190,7 +193,7 @@
             </h2>
           </div>
 
-          <a href="#contact" class="btn btn-secondary">
+          <a href="#contact" class="btn btn-secondary btn-magnetic">
             <span data-i18n="services.cta">Request a Service</span>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 12h14"></path>
@@ -199,8 +202,45 @@
           </a>
         </div>
 
-        <div class="services-grid" id="services-grid">
-          <!-- Rendered dynamically from data.js -->
+        <div class="services-slider-shell" id="services-slider-shell">
+          <div class="services-viewport" id="services-viewport">
+            <div class="services-grid" id="services-grid" tabindex="0" aria-label="Services slider">
+              <!-- Rendered dynamically from data.js -->
+            </div>
+          </div>
+
+          <div class="slider-controls" id="services-slider-controls">
+            <div class="slider-meta-col">
+              <span class="slider-indicator mono" id="services-indicator">01 / 06</span>
+              <span class="slider-active-title" id="services-active-title">PC Optimiser</span>
+            </div>
+
+            <div class="slider-dots" id="services-dots" role="tablist" aria-label="Services slide navigation"></div>
+
+            <div class="slider-nav-btns">
+              <button type="button" class="control-btn slider-arrow-btn slider-autoplay-btn" id="services-autoplay" aria-label="Pause services auto-slide" title="Pause / Play auto-slide" aria-pressed="false">
+                <svg class="icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                  <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                </svg>
+                <svg class="icon-play" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>
+              </button>
+              <button type="button" class="control-btn slider-arrow-btn" id="services-prev" aria-label="Previous service">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19 12H5"></path>
+                  <path d="m12 19-7-7 7-7"></path>
+                </svg>
+              </button>
+              <button type="button" class="control-btn slider-arrow-btn" id="services-next" aria-label="Next service">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14"></path>
+                  <path d="m12 5 7 7-7 7"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -585,8 +625,15 @@
     </div>
   </div>
 
-  <script src="assets/js/data.js?v=20261201k" defer></script>
-  <script src="assets/js/reviews-store.js?v=20261202a" defer></script>
-  <script src="assets/js/app.js?v=20261202a" defer></script>
+  <button type="button" class="back-to-top-btn" id="back-to-top" aria-label="Back to top" title="Back to top">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 19V5"></path>
+      <path d="m5 12 7-7 7 7"></path>
+    </svg>
+  </button>
+
+  <script src="assets/js/data.js?v=20261230a" defer></script>
+  <script src="assets/js/reviews-store.js?v=20261230a" defer></script>
+  <script src="assets/js/app.js?v=20261230a" defer></script>
 </body>
 </html>
